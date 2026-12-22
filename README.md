@@ -142,7 +142,7 @@ is missing.
 
 ## Notes
 
-- The setup artifacts in `circuits/poseidon_preimage/setup/` are testnet-only and non-production.
+- The setup artifacts in `circuits/poseidon_preimage/setup/` are testnet-only and non-production. For a production deployment, run your own ceremony: [docs/trusted-setup.md](docs/trusted-setup.md).
 - `contracts/verifier` still hardcodes one circuit's verifying key; `contracts/registry` supports multiple, and is deployed, but only `poseidon_preimage` is registered under it so far.
 - This contract provides no replay protection — see [docs/security.md](docs/security.md) for what it does and does not guarantee.
 

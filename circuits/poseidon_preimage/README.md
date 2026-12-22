@@ -42,4 +42,4 @@ npx snarkjs groth16 verify setup/verification_key.json public.json proof.json
 
 ## Important Note
 
-The files in `setup/` are testnet-only reference artifacts. They are suitable for reproducing the demo and tests in this repository, but they are not production ceremony outputs.
+The files in `setup/` are testnet-only reference artifacts. They are suitable for reproducing the demo and tests in this repository, but they are not production ceremony outputs and must not be used in production. See [docs/trusted-setup.md](../../docs/trusted-setup.md) for how to run a proper setup.

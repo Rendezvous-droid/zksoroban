@@ -105,6 +105,8 @@ sense.
 - **circuits**: depth-20 Poseidon Merkle inclusion circuit (#153),
   min-max range proof circuit (#154), and 2-of-3 threshold proof circuit
   (#155).
+- **docs**: `docs/trusted-setup.md`, how to run and verify a trusted setup
+  ceremony for production.
 - **demo**: a second, failing-proof scenario alongside the original
   success path, plus interactive readline prompts replacing the old
   hardcoded values (#190, #157).
