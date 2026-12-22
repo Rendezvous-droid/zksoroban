@@ -46,8 +46,7 @@ test("formatProof throws typed errors for malformed proof input", () => {
         VALID_PUBLIC_SIGNALS
       ),
     (error: unknown) =>
-      error instanceof SorobanZkError &&
-      error.code === SorobanZkErrorCode.INVALID_PROOF_FORMAT
+      error instanceof SorobanZkError && error.code === SorobanZkErrorCode.INVALID_PROOF_FORMAT
   );
 });
 
@@ -55,8 +54,7 @@ test("formatProof throws typed errors for malformed public input", () => {
   assert.throws(
     () => formatProof(VALID_SNARKJS_PROOF, ["not-a-field-element"]),
     (error: unknown) =>
-      error instanceof SorobanZkError &&
-      error.code === SorobanZkErrorCode.INVALID_PUBLIC_INPUT
+      error instanceof SorobanZkError && error.code === SorobanZkErrorCode.INVALID_PUBLIC_INPUT
   );
 });
 
@@ -64,8 +62,7 @@ test("error message includes the offending string value", () => {
   assert.throws(
     () => formatProof(VALID_SNARKJS_PROOF, ["not-a-field-element"]),
     (error: unknown) =>
-      error instanceof SorobanZkError &&
-      error.message.includes("not-a-field-element")
+      error instanceof SorobanZkError && error.message.includes("not-a-field-element")
   );
 });
 
@@ -114,16 +111,32 @@ const VALID_VK = {
   curve: "bn254",
   nPublic: 1,
   vk_alpha_1: ["1", "2", "1"],
-  vk_beta_2: [["3", "4"], ["5", "6"], ["7", "8"]],
-  vk_gamma_2: [["9", "10"], ["11", "12"], ["13", "14"]],
-  vk_delta_2: [["15", "16"], ["17", "18"], ["19", "20"]],
+  vk_beta_2: [
+    ["3", "4"],
+    ["5", "6"],
+    ["7", "8"]
+  ],
+  vk_gamma_2: [
+    ["9", "10"],
+    ["11", "12"],
+    ["13", "14"]
+  ],
+  vk_delta_2: [
+    ["15", "16"],
+    ["17", "18"],
+    ["19", "20"]
+  ],
   vk_alphabeta_12: [],
   IC: [["21", "22", "1"]]
 };
 
 test("formatProof validates public signal count when vk is provided", () => {
   assert.throws(
-    () => formatProof(VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS, undefined, { ...VALID_VK, nPublic: 2 }),
+    () =>
+      formatProof(VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS, undefined, {
+        ...VALID_VK,
+        nPublic: 2
+      }),
     (error: unknown) =>
       error instanceof SorobanZkError &&
       error.code === SorobanZkErrorCode.INVALID_PUBLIC_INPUT &&

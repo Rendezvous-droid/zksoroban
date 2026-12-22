@@ -97,12 +97,17 @@ async function collectAnswers(rl: readline.Interface): Promise<Answers> {
     return undefined;
   });
 
-  const contractId = await ask(rl, "Registry contract address", TESTNET_REGISTRY_CONTRACT_ID, (value) => {
-    if (!CONTRACT_PATTERN.test(value)) {
-      return "Invalid contract address. Expected a 56-character Soroban contract ID starting with 'C'.";
+  const contractId = await ask(
+    rl,
+    "Registry contract address",
+    TESTNET_REGISTRY_CONTRACT_ID,
+    (value) => {
+      if (!CONTRACT_PATTERN.test(value)) {
+        return "Invalid contract address. Expected a 56-character Soroban contract ID starting with 'C'.";
+      }
+      return undefined;
     }
-    return undefined;
-  });
+  );
 
   const verbosity = await ask(rl, "Verbosity (quiet/normal/verbose)", "normal", (value) => {
     if (!["quiet", "normal", "verbose"].includes(value.toLowerCase())) {
@@ -187,10 +192,7 @@ async function main(): Promise<void> {
   });
 
   console.log("\n=== Scenario 2: failure — valid proof, wrong public input ===");
-  log(
-    "using the same proof, but a different commitment than the one it actually proves",
-    "normal"
-  );
+  log("using the same proof, but a different commitment than the one it actually proves", "normal");
   log("expected: verified = false (the pairing check rejects it, nothing throws)", "verbose");
   const wrongCommitment = poseidon([answers.secret + 1n]);
   const wrongPublicSignals = [wrongCommitment.toString()];
@@ -202,18 +204,26 @@ async function main(): Promise<void> {
   });
 
   log("diffProofs: comparing the valid calldata against the wrong-public-input calldata", "normal");
-  const diff = diffProofs(formatProof(proof, publicSignals), formatProof(proof, wrongPublicSignals));
+  const diff = diffProofs(
+    formatProof(proof, publicSignals),
+    formatProof(proof, wrongPublicSignals)
+  );
   if (diff.equal) {
     console.log("  (unexpected: no differences found)");
   } else {
     for (const d of diff.differences) {
       console.log(`  ${d.field}: expected ${d.expectedHex}`);
-      console.log(`  ${" ".repeat(d.field.length)}  actual   ${d.actualHex} (first differing byte: ${d.firstDifferentByte})`);
+      console.log(
+        `  ${" ".repeat(d.field.length)}  actual   ${d.actualHex} (first differing byte: ${d.firstDifferentByte})`
+      );
     }
   }
 
   console.log("\n=== Scenario 3: failure — malformed public input ===");
-  log("a public input at or beyond the BN254 field modulus is rejected before any network call", "normal");
+  log(
+    "a public input at or beyond the BN254 field modulus is rejected before any network call",
+    "normal"
+  );
   try {
     formatProof(proof, [OUT_OF_FIELD_PUBLIC_INPUT]);
     console.log("(unexpected: formatProof did not throw)");

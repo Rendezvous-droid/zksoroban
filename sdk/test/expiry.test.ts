@@ -33,8 +33,7 @@ test("formatProof rejects a non-integer expiryLedger", () => {
   assert.throws(
     () => formatProof(VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS, 1.5),
     (error: unknown) =>
-      error instanceof SorobanZkError &&
-      error.code === SorobanZkErrorCode.INVALID_PUBLIC_INPUT
+      error instanceof SorobanZkError && error.code === SorobanZkErrorCode.INVALID_PUBLIC_INPUT
   );
 });
 
@@ -42,7 +41,6 @@ test("formatProof rejects an expiryLedger above u32 range", () => {
   assert.throws(
     () => formatProof(VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS, 0x1_0000_0000),
     (error: unknown) =>
-      error instanceof SorobanZkError &&
-      error.code === SorobanZkErrorCode.INVALID_PUBLIC_INPUT
+      error instanceof SorobanZkError && error.code === SorobanZkErrorCode.INVALID_PUBLIC_INPUT
   );
 });

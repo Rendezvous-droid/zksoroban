@@ -32,10 +32,7 @@ function parseFieldElement(value: unknown, code: SorobanZkErrorCode, label: stri
 
   const parsed = BigInt(value);
   if (parsed < 0n || parsed >= BN254_FIELD_MODULUS) {
-    throw new SorobanZkError(
-      `${label} is outside the BN254 field: ${truncate(value)}`,
-      code
-    );
+    throw new SorobanZkError(`${label} is outside the BN254 field: ${truncate(value)}`, code);
   }
 
   return parsed;
@@ -92,11 +89,7 @@ function encodeG2(
 function encodePublicInputs(publicSignals: string[]): Buffer[] {
   return publicSignals.map((signal, index) =>
     bigintToBytes32(
-      parseFieldElement(
-        signal,
-        SorobanZkErrorCode.INVALID_PUBLIC_INPUT,
-        `publicSignals[${index}]`
-      )
+      parseFieldElement(signal, SorobanZkErrorCode.INVALID_PUBLIC_INPUT, `publicSignals[${index}]`)
     )
   );
 }
@@ -168,7 +161,11 @@ export function formatProof(
     publicInputs
   };
 
-  if (calldata.proofA.length !== 64 || calldata.proofB.length !== 128 || calldata.proofC.length !== 64) {
+  if (
+    calldata.proofA.length !== 64 ||
+    calldata.proofB.length !== 128 ||
+    calldata.proofC.length !== 64
+  ) {
     throw new SorobanZkError(
       "Proof encoding produced an invalid byte length",
       SorobanZkErrorCode.INVALID_PROOF_FORMAT
@@ -201,7 +198,12 @@ export function formatVerifyingKey(vk: VerificationKey): RegistryVerifyingKey {
     );
   }
 
-  if (vk.vk_alpha_1.length < 2 || vk.vk_beta_2.length < 2 || vk.vk_gamma_2.length < 2 || vk.vk_delta_2.length < 2) {
+  if (
+    vk.vk_alpha_1.length < 2 ||
+    vk.vk_beta_2.length < 2 ||
+    vk.vk_gamma_2.length < 2 ||
+    vk.vk_delta_2.length < 2
+  ) {
     throw new SorobanZkError(
       "Verifying key is missing required Groth16 coordinates",
       SorobanZkErrorCode.INVALID_PROOF_FORMAT
@@ -217,9 +219,18 @@ export function formatVerifyingKey(vk: VerificationKey): RegistryVerifyingKey {
 
   const registryVk: RegistryVerifyingKey = {
     alpha: encodeG1(vk.vk_alpha_1 as [string, string, string], "vk_alpha_1"),
-    beta: encodeG2(vk.vk_beta_2 as [[string, string], [string, string], [string, string]], "vk_beta_2"),
-    gamma: encodeG2(vk.vk_gamma_2 as [[string, string], [string, string], [string, string]], "vk_gamma_2"),
-    delta: encodeG2(vk.vk_delta_2 as [[string, string], [string, string], [string, string]], "vk_delta_2"),
+    beta: encodeG2(
+      vk.vk_beta_2 as [[string, string], [string, string], [string, string]],
+      "vk_beta_2"
+    ),
+    gamma: encodeG2(
+      vk.vk_gamma_2 as [[string, string], [string, string], [string, string]],
+      "vk_gamma_2"
+    ),
+    delta: encodeG2(
+      vk.vk_delta_2 as [[string, string], [string, string], [string, string]],
+      "vk_delta_2"
+    ),
     ic: vk.IC.map((point, index) => encodeG1(point as [string, string, string], `IC[${index}]`))
   };
 

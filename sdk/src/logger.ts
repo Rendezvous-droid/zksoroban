@@ -50,7 +50,12 @@ function createLoggerInstance(level: LogLevel, handler?: LogHandler): Logger {
     return LEVEL_ORDER[entryLevel] >= LEVEL_ORDER[currentLevel];
   }
 
-  function log(entryLevel: LogLevel, component: string, message: string, data?: Record<string, unknown>): void {
+  function log(
+    entryLevel: LogLevel,
+    component: string,
+    message: string,
+    data?: Record<string, unknown>
+  ): void {
     if (!shouldLog(entryLevel)) {
       return;
     }

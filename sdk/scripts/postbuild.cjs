@@ -17,11 +17,5 @@ function writeJson(filePath, value) {
 writeJson(path.join(distDir, "cjs", "package.json"), { type: "commonjs" });
 writeJson(path.join(distDir, "esm", "package.json"), { type: "module" });
 
-fs.writeFileSync(
-  path.join(distDir, "index.cjs"),
-  'module.exports = require("./cjs/index.js");\n',
-);
-fs.writeFileSync(
-  path.join(distDir, "index.mjs"),
-  'export * from "./esm/index.js";\n',
-);
+fs.writeFileSync(path.join(distDir, "index.cjs"), 'module.exports = require("./cjs/index.js");\n');
+fs.writeFileSync(path.join(distDir, "index.mjs"), 'export * from "./esm/index.js";\n');

@@ -61,9 +61,7 @@ function parseConstants(): PoseidonPreparedConstants {
     }
 
     if (value && typeof value === "object") {
-      return Object.fromEntries(
-        Object.entries(value).map(([key, item]) => [key, convert(item)])
-      );
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, convert(item)]));
     }
 
     return value;

@@ -25,7 +25,11 @@ interface SnarkjsMemWitness {
 
 interface SnarkjsModule {
   wtns: {
-    calculate(input: Record<string, unknown>, wasm: Uint8Array, wtns: SnarkjsMemWitness): Promise<void>;
+    calculate(
+      input: Record<string, unknown>,
+      wasm: Uint8Array,
+      wtns: SnarkjsMemWitness
+    ): Promise<void>;
   };
   groth16: {
     prove(

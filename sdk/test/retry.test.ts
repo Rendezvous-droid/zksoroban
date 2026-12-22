@@ -16,12 +16,7 @@ import test from "node:test";
 
 import { Keypair, rpc } from "@stellar/stellar-sdk";
 
-import {
-  classifyFailure,
-  computeBackoffDelay,
-  TransientErrorKind,
-  withRetry
-} from "../src/retry";
+import { classifyFailure, computeBackoffDelay, TransientErrorKind, withRetry } from "../src/retry";
 import { getContractConfig, verifyOnChain } from "../src/verify";
 import { RetryOptions, SorobanZkErrorCode, TESTNET, VerifyOptions } from "../src/types";
 import { StubbableRpc } from "./fixtures";
@@ -168,7 +163,10 @@ function buildCountingServer(failFirstN: Record<string, number>): CountingServer
   const server: CountingServer = {
     calls,
     getNetwork: makeMethod("getNetwork", async () => ({ passphrase: STUB_PASSPHRASE })),
-    getAccount: makeMethod("getAccount", async (id: unknown) => new stellarSdk.Account(id as string, "0")),
+    getAccount: makeMethod(
+      "getAccount",
+      async (id: unknown) => new stellarSdk.Account(id as string, "0")
+    ),
     simulateTransaction: makeMethod("simulateTransaction", async () => ({
       result: { retval: stellarSdk.xdr.ScVal.scvBool(true) },
       minResourceFee: "100",
@@ -303,7 +301,8 @@ test("withRetry reports each scheduled retry through onRetry", async () => {
     baseDelayMs: 10,
     maxDelayMs: 20,
     jitter: false,
-    onRetry: (info) => retries.push({ label: info.label, attempt: info.attempt, delayMs: info.delayMs })
+    onRetry: (info) =>
+      retries.push({ label: info.label, attempt: info.attempt, delayMs: info.delayMs })
   }) as unknown as CountingServer;
 
   await server.getNetwork();
@@ -321,10 +320,7 @@ test("withRetry reports each scheduled retry through onRetry", async () => {
 // 3. Call-level tests through the stubbed-server harness
 // ---------------------------------------------------------------------------
 
-function withStubbedServer(
-  stubFactory: () => object,
-  fn: () => Promise<void>
-): Promise<void> {
+function withStubbedServer(stubFactory: () => object, fn: () => Promise<void>): Promise<void> {
   const original = (stellarSdk.rpc as StubbableRpc).Server;
   (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
@@ -397,13 +393,10 @@ test("verifyOnChain makes exactly one getNetwork attempt without retry", async (
   await withStubbedServer(
     () => buildFlakyStub(1, captured),
     async () => {
-      await assert.rejects(
-        verifyOnChain(DEFAULT_OPTS),
-        (err: unknown) => {
-          assert.ok(err instanceof Error);
-          return true;
-        }
-      );
+      await assert.rejects(verifyOnChain(DEFAULT_OPTS), (err: unknown) => {
+        assert.ok(err instanceof Error);
+        return true;
+      });
       assert.deepEqual(captured.counts, [1], "no retry without opt-in");
     }
   );

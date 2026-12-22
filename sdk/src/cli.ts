@@ -40,7 +40,10 @@ function getFlag(args: string[], name: string): string | undefined {
 function requireFlag(args: string[], name: string): string {
   const value = getFlag(args, name);
   if (value === undefined) {
-    throw new SorobanZkError(`Missing required flag: ${name}`, SorobanZkErrorCode.INVALID_PROOF_FORMAT);
+    throw new SorobanZkError(
+      `Missing required flag: ${name}`,
+      SorobanZkErrorCode.INVALID_PROOF_FORMAT
+    );
   }
 
   return value;

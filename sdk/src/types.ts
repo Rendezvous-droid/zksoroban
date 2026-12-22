@@ -13,12 +13,7 @@ import type { LogHandler } from "./logger.js";
  * separate calls in this SDK, not one combined operation.
  */
 export type ProofStage =
-  | "witness_start"
-  | "witness_done"
-  | "proof_start"
-  | "proof_done"
-  | "submit_start"
-  | "submit_done";
+  "witness_start" | "witness_done" | "proof_start" | "proof_done" | "submit_start" | "submit_done";
 
 export type OnProofProgress = (stage: ProofStage) => void;
 
@@ -390,7 +385,10 @@ export enum SorobanZkErrorCode {
 }
 
 export class SorobanZkError extends Error {
-  constructor(message: string, public code: SorobanZkErrorCode) {
+  constructor(
+    message: string,
+    public code: SorobanZkErrorCode
+  ) {
     super(message);
     this.name = "SorobanZkError";
   }
@@ -448,4 +446,3 @@ export interface ContractConfig {
   /** Whether an allowlist is enforced. Always `false` in the current version. */
   allowlistEnabled: boolean;
 }
-

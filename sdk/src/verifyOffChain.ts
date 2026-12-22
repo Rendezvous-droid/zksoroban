@@ -23,11 +23,7 @@ export async function verifyOffChain(
     );
   }
 
-  if (
-    !Array.isArray(proof.pi_a) ||
-    !Array.isArray(proof.pi_b) ||
-    !Array.isArray(proof.pi_c)
-  ) {
+  if (!Array.isArray(proof.pi_a) || !Array.isArray(proof.pi_b) || !Array.isArray(proof.pi_c)) {
     throw new SorobanZkError(
       "proof is missing required Groth16 coordinates (pi_a, pi_b, pi_c)",
       SorobanZkErrorCode.INVALID_PROOF_FORMAT

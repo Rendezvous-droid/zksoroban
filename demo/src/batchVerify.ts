@@ -1,7 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { MAINNET, NetworkConfig, SnarkjsProof, TESTNET, verifyBatchViaRegistry } from "@zksoroban/sdk";
+import {
+  MAINNET,
+  NetworkConfig,
+  SnarkjsProof,
+  TESTNET,
+  verifyBatchViaRegistry
+} from "@zksoroban/sdk";
 
 // Same live deployment demo/src/run.ts targets — see
 // docs/architecture.md#verifying-key-registry. Only poseidon_preimage

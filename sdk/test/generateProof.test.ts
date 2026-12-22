@@ -66,8 +66,14 @@ test("the browser entry point exports generateProof and the shared error types, 
   assert.ok("SorobanZkError" in browserEntry, "SorobanZkError exported");
   assert.ok("SorobanZkErrorCode" in browserEntry, "SorobanZkErrorCode exported");
   assert.ok("ZkInputError" in browserEntry, "ZkInputError exported");
-  assert.ok(!("poseidon" in browserEntry), "poseidon (fs-based) is not exported from the browser entry");
-  assert.ok(!("verifyOnChain" in browserEntry), "verifyOnChain (@stellar/stellar-sdk) is not exported from the browser entry");
+  assert.ok(
+    !("poseidon" in browserEntry),
+    "poseidon (fs-based) is not exported from the browser entry"
+  );
+  assert.ok(
+    !("verifyOnChain" in browserEntry),
+    "verifyOnChain (@stellar/stellar-sdk) is not exported from the browser entry"
+  );
 });
 
 if (!fs.existsSync(WASM_PATH)) {
@@ -96,14 +102,11 @@ if (!fs.existsSync(WASM_PATH)) {
     const secret = 12345n;
     const wrongCommitment = poseidon([secret + 1n]);
 
-    await assert.rejects(
-      generateProof(secret, wrongCommitment, wasm, zkey),
-      (err: unknown) => {
-        assert.ok(err instanceof SorobanZkError);
-        assert.equal(err.code, SorobanZkErrorCode.PROOF_GENERATION_FAILED);
-        return true;
-      }
-    );
+    await assert.rejects(generateProof(secret, wrongCommitment, wasm, zkey), (err: unknown) => {
+      assert.ok(err instanceof SorobanZkError);
+      assert.equal(err.code, SorobanZkErrorCode.PROOF_GENERATION_FAILED);
+      return true;
+    });
   });
 
   test("generateProof emits witness_start, witness_done, proof_start, proof_done in order", async () => {

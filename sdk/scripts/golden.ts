@@ -81,7 +81,9 @@ function main(): void {
   }
 
   if (failures > 0) {
-    process.stderr.write(`\n${failures} golden test(s) failed. Run "npm run test:golden -- --update" to refresh.\n`);
+    process.stderr.write(
+      `\n${failures} golden test(s) failed. Run "npm run test:golden -- --update" to refresh.\n`
+    );
     process.exit(1);
   }
 

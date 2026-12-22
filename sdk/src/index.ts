@@ -9,4 +9,3 @@ export * from "./validate.js";
 export * from "./verify.js";
 export * from "./verifyOffChain.js";
 export * from "./version.js";
-

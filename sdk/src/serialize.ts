@@ -45,7 +45,8 @@ const FIELD_ELEMENT_BYTES = 32;
 // pi_a (3) + pi_b (3 rows * 2) + pi_c (3) = 12 field elements, always
 // present regardless of how many public signals there are.
 const FIXED_FIELD_ELEMENT_COUNT = 12;
-const FIXED_HEADER_BYTES = VERSION_BYTES + LENGTH_PREFIX_BYTES + FIXED_FIELD_ELEMENT_COUNT * FIELD_ELEMENT_BYTES;
+const FIXED_HEADER_BYTES =
+  VERSION_BYTES + LENGTH_PREFIX_BYTES + FIXED_FIELD_ELEMENT_COUNT * FIELD_ELEMENT_BYTES;
 
 const BN254_FIELD_MODULUS =
   21888242871839275222246405745257275088548364400416034343698204186575808495617n;
@@ -79,7 +80,9 @@ function writeFieldElement(value: string): Buffer {
 }
 
 function readFieldElement(bytes: Buffer, offset: number): string {
-  return BigInt(`0x${bytes.subarray(offset, offset + FIELD_ELEMENT_BYTES).toString("hex")}`).toString();
+  return BigInt(
+    `0x${bytes.subarray(offset, offset + FIELD_ELEMENT_BYTES).toString("hex")}`
+  ).toString();
 }
 
 export function serializeProof(proof: SnarkjsProof, publicSignals: string[]): Uint8Array {
@@ -118,8 +121,13 @@ export function serializeProof(proof: SnarkjsProof, publicSignals: string[]): Ui
   ]);
 }
 
-export function deserializeProof(bytes: Uint8Array): { proof: SnarkjsProof; publicSignals: string[] } {
-  const buf = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+export function deserializeProof(bytes: Uint8Array): {
+  proof: SnarkjsProof;
+  publicSignals: string[];
+} {
+  const buf = Buffer.isBuffer(bytes)
+    ? bytes
+    : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
   if (buf.length < VERSION_BYTES + LENGTH_PREFIX_BYTES) {
     throw new SorobanZkError(

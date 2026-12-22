@@ -25,10 +25,7 @@ import * as stellarSdk from "@stellar/stellar-sdk";
 const STUB_PASSPHRASE = "Test SDF Network ; September 2015";
 const STUB_KEYPAIR = Keypair.fromRawEd25519Seed(Buffer.alloc(32, 7));
 
-function withStubbedServer(
-  stubFactory: () => object,
-  fn: () => Promise<void>
-): Promise<void> {
+function withStubbedServer(stubFactory: () => object, fn: () => Promise<void>): Promise<void> {
   const original = (stellarSdk.rpc as StubbableRpc).Server;
   (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
@@ -146,8 +143,7 @@ test("verifyOnChain passes caller as the first verify_proof argument", async () 
 
 test("verifyOnChain decodes returnValue=false without diagnostic events", async () => {
   await withStubbedServer(
-    () =>
-      buildSuccessStub({}, { returnValue: xdr.ScVal.scvBool(false) }),
+    () => buildSuccessStub({}, { returnValue: xdr.ScVal.scvBool(false) }),
     async () => {
       const result = await verifyOnChain(DEFAULT_OPTS);
       assert.equal(result.verified, false);
@@ -158,9 +154,12 @@ test("verifyOnChain decodes returnValue=false without diagnostic events", async 
 test("verifyOnChain falls back to fn_return diagnostics when returnValue is absent", async () => {
   await withStubbedServer(
     () =>
-      buildSuccessStub({}, {
-        diagnosticEventsXdr: [buildFnReturnDiagnosticEvent(true)]
-      }),
+      buildSuccessStub(
+        {},
+        {
+          diagnosticEventsXdr: [buildFnReturnDiagnosticEvent(true)]
+        }
+      ),
     async () => {
       const result = await verifyOnChain(DEFAULT_OPTS);
       assert.equal(result.verified, true);
@@ -171,9 +170,12 @@ test("verifyOnChain falls back to fn_return diagnostics when returnValue is abse
 test("verifyOnChain falls back to fn_return=false diagnostics", async () => {
   await withStubbedServer(
     () =>
-      buildSuccessStub({}, {
-        diagnosticEventsXdr: [buildFnReturnDiagnosticEvent(false)]
-      }),
+      buildSuccessStub(
+        {},
+        {
+          diagnosticEventsXdr: [buildFnReturnDiagnosticEvent(false)]
+        }
+      ),
     async () => {
       const result = await verifyOnChain(DEFAULT_OPTS);
       assert.equal(result.verified, false);
@@ -184,10 +186,13 @@ test("verifyOnChain falls back to fn_return=false diagnostics", async () => {
 test("verifyOnChain prefers returnValue over a contradicting diagnostic event", async () => {
   await withStubbedServer(
     () =>
-      buildSuccessStub({}, {
-        returnValue: xdr.ScVal.scvBool(false),
-        diagnosticEventsXdr: [buildFnReturnDiagnosticEvent(true)]
-      }),
+      buildSuccessStub(
+        {},
+        {
+          returnValue: xdr.ScVal.scvBool(false),
+          diagnosticEventsXdr: [buildFnReturnDiagnosticEvent(true)]
+        }
+      ),
     async () => {
       const result = await verifyOnChain(DEFAULT_OPTS);
       assert.equal(result.verified, false);
@@ -199,15 +204,12 @@ test("verifyOnChain throws instead of reporting false when no return value is de
   await withStubbedServer(
     () => buildSuccessStub({}),
     async () => {
-      await assert.rejects(
-        verifyOnChain(DEFAULT_OPTS),
-        (err: unknown) => {
-          assert.ok(err instanceof SorobanZkError);
-          assert.equal(err.code, SorobanZkErrorCode.CONTRACT_INVOCATION_FAILED);
-          assert.match(err.message, /no decodable verify_proof return value/);
-          return true;
-        }
-      );
+      await assert.rejects(verifyOnChain(DEFAULT_OPTS), (err: unknown) => {
+        assert.ok(err instanceof SorobanZkError);
+        assert.equal(err.code, SorobanZkErrorCode.CONTRACT_INVOCATION_FAILED);
+        assert.match(err.message, /no decodable verify_proof return value/);
+        return true;
+      });
     }
   );
 });
@@ -215,10 +217,13 @@ test("verifyOnChain throws instead of reporting false when no return value is de
 test("verifyOnChain reports the fee from the transaction result", async () => {
   await withStubbedServer(
     () =>
-      buildSuccessStub({}, {
-        returnValue: xdr.ScVal.scvBool(true),
-        resultXdr: buildTransactionResult("12345")
-      }),
+      buildSuccessStub(
+        {},
+        {
+          returnValue: xdr.ScVal.scvBool(true),
+          resultXdr: buildTransactionResult("12345")
+        }
+      ),
     async () => {
       const result = await verifyOnChain(DEFAULT_OPTS);
       assert.equal(result.fee, "12345");
@@ -269,7 +274,10 @@ test("verifyOnChain rejects a NetworkConfig whose passphrase doesn't match the R
       await assert.rejects(
         verifyOnChain({
           ...DEFAULT_OPTS,
-          network: { ...TESTNET, networkPassphrase: "Public Global Stellar Network ; September 2015" }
+          network: {
+            ...TESTNET,
+            networkPassphrase: "Public Global Stellar Network ; September 2015"
+          }
         }),
         (error: unknown) => {
           assert.ok(error instanceof NetworkMismatchError);
@@ -300,14 +308,11 @@ for (const [code, expected] of CONTRACT_ERROR_CASES) {
     await withStubbedServer(
       () => buildSimulationErrorStub(`HostError: Error(Contract, #${code})`),
       async () => {
-        await assert.rejects(
-          verifyOnChain(DEFAULT_OPTS),
-          (err: unknown) => {
-            assert.ok(err instanceof SorobanZkError);
-            assert.equal(err.code, expected);
-            return true;
-          }
-        );
+        await assert.rejects(verifyOnChain(DEFAULT_OPTS), (err: unknown) => {
+          assert.ok(err instanceof SorobanZkError);
+          assert.equal(err.code, expected);
+          return true;
+        });
       }
     );
   });
@@ -317,14 +322,11 @@ test("verifyOnChain falls back to a generic error for an unrecognized failure", 
   await withStubbedServer(
     () => buildSimulationErrorStub("some unrelated RPC failure"),
     async () => {
-      await assert.rejects(
-        verifyOnChain(DEFAULT_OPTS),
-        (err: unknown) => {
-          assert.ok(err instanceof SorobanZkError);
-          assert.equal(err.code, SorobanZkErrorCode.CONTRACT_INVOCATION_FAILED);
-          return true;
-        }
-      );
+      await assert.rejects(verifyOnChain(DEFAULT_OPTS), (err: unknown) => {
+        assert.ok(err instanceof SorobanZkError);
+        assert.equal(err.code, SorobanZkErrorCode.CONTRACT_INVOCATION_FAILED);
+        return true;
+      });
     }
   );
 });

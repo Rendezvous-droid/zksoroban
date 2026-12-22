@@ -1,9 +1,4 @@
-import {
-  SnarkjsProof,
-  SorobanProofCalldata,
-  SorobanZkErrorCode,
-  ZkInputError
-} from "./types.js";
+import { SnarkjsProof, SorobanProofCalldata, SorobanZkErrorCode, ZkInputError } from "./types.js";
 
 const BN254_FIELD_MODULUS =
   21888242871839275222246405745257275088548364400416034343698204186575808495617n;
@@ -14,9 +9,7 @@ const MAX_VALUE_DISPLAY_LEN = 64;
 
 function describeValue(value: unknown): string {
   const str = typeof value === "string" ? value : String(value);
-  return str.length > MAX_VALUE_DISPLAY_LEN
-    ? `${str.slice(0, MAX_VALUE_DISPLAY_LEN)}…`
-    : str;
+  return str.length > MAX_VALUE_DISPLAY_LEN ? `${str.slice(0, MAX_VALUE_DISPLAY_LEN)}…` : str;
 }
 
 function assertArray(value: unknown, field: string, minLength: number): unknown[] {

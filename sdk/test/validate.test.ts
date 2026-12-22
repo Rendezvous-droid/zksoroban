@@ -9,8 +9,7 @@ import { validateCalldata, validateProofInput } from "../src/validate";
 import { Keypair } from "@stellar/stellar-sdk";
 import { VALID_PUBLIC_SIGNALS, VALID_SNARKJS_PROOF, calldataBuffersFromHex } from "./fixtures";
 
-const OVER_FIELD =
-  "21888242871839275222246405745257275088548364400416034343698204186575808495617";
+const OVER_FIELD = "21888242871839275222246405745257275088548364400416034343698204186575808495617";
 const OVER_32_BYTES =
   "115792089237316195423570985008687907853269984665640564039457584007913129639936";
 
@@ -38,8 +37,7 @@ test("ZkInputError is also a SorobanZkError so existing callers keep working", (
   assert.throws(
     () => formatProof(proof, VALID_PUBLIC_SIGNALS),
     (error: unknown) =>
-      error instanceof SorobanZkError &&
-      error.code === SorobanZkErrorCode.INVALID_PROOF_FORMAT
+      error instanceof SorobanZkError && error.code === SorobanZkErrorCode.INVALID_PROOF_FORMAT
   );
 });
 
@@ -121,8 +119,7 @@ test("invalid shape 7: pi_b row is not an array", () => {
 
   assert.throws(
     () => validateProofInput(proof, VALID_PUBLIC_SIGNALS),
-    (error: unknown) =>
-      error instanceof ZkInputError && error.field === "pi_b[1]"
+    (error: unknown) => error instanceof ZkInputError && error.field === "pi_b[1]"
   );
 });
 

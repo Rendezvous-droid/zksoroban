@@ -18,16 +18,18 @@ import {
   TESTNET,
   VerifyBatchViaRegistryOptions
 } from "../src/types";
-import { InvokeTransaction, StubbableRpc, VALID_PUBLIC_SIGNALS, VALID_SNARKJS_PROOF } from "./fixtures";
+import {
+  InvokeTransaction,
+  StubbableRpc,
+  VALID_PUBLIC_SIGNALS,
+  VALID_SNARKJS_PROOF
+} from "./fixtures";
 
 import * as stellarSdk from "@stellar/stellar-sdk";
 
 const STUB_PASSPHRASE = "Test SDF Network ; September 2015";
 
-function withStubbedServer(
-  stubFactory: () => object,
-  fn: () => Promise<void>
-): Promise<void> {
+function withStubbedServer(stubFactory: () => object, fn: () => Promise<void>): Promise<void> {
   const original = (stellarSdk.rpc as StubbableRpc).Server;
   (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
@@ -110,25 +112,19 @@ test("verifyBatchViaRegistry throws for a simulation error", async () => {
   await withStubbedServer(
     () => buildStub(makeErrorSimResult("HostError: some failure")),
     async () => {
-      await assert.rejects(
-        verifyBatchViaRegistry(DEFAULT_OPTS),
-        (err: unknown) => {
-          assert.ok(err instanceof SorobanZkError);
-          assert.equal(err.code, SorobanZkErrorCode.CONTRACT_INVOCATION_FAILED);
-          return true;
-        }
-      );
+      await assert.rejects(verifyBatchViaRegistry(DEFAULT_OPTS), (err: unknown) => {
+        assert.ok(err instanceof SorobanZkError);
+        assert.equal(err.code, SorobanZkErrorCode.CONTRACT_INVOCATION_FAILED);
+        return true;
+      });
     }
   );
 });
 
 test("verifyBatchViaRegistry rejects an empty batch without calling the network", async () => {
-  await assert.rejects(
-    verifyBatchViaRegistry({ ...DEFAULT_OPTS, items: [] }),
-    (err: unknown) => {
-      assert.ok(err instanceof SorobanZkError);
-      assert.equal(err.code, SorobanZkErrorCode.INVALID_PROOF_FORMAT);
-      return true;
-    }
-  );
+  await assert.rejects(verifyBatchViaRegistry({ ...DEFAULT_OPTS, items: [] }), (err: unknown) => {
+    assert.ok(err instanceof SorobanZkError);
+    assert.equal(err.code, SorobanZkErrorCode.INVALID_PROOF_FORMAT);
+    return true;
+  });
 });

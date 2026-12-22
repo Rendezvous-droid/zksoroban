@@ -40,9 +40,7 @@ function buildConfigScVal(fields: {
   // Encode admin as an account address ScVal.
   const adminBytes = STUB_ADMIN_KP.rawPublicKey();
   const adminScVal = xdr.ScVal.scvAddress(
-    xdr.ScAddress.scAddressTypeAccount(
-      xdr.PublicKey.publicKeyTypeEd25519(adminBytes)
-    )
+    xdr.ScAddress.scAddressTypeAccount(xdr.PublicKey.publicKeyTypeEd25519(adminBytes))
   );
 
   return xdr.ScVal.scvMap([
@@ -53,7 +51,7 @@ function buildConfigScVal(fields: {
     entry("paused", xdr.ScVal.scvBool(fields.paused ?? false)),
     entry("rate_limit_max", xdr.ScVal.scvU32(fields.rate_limit_max)),
     entry("rate_limit_window", xdr.ScVal.scvU32(fields.rate_limit_window)),
-    entry("timelock_delay", xdr.ScVal.scvVoid()),
+    entry("timelock_delay", xdr.ScVal.scvVoid())
   ]);
 }
 
@@ -77,10 +75,7 @@ function makeErrorSimResult(msg: string): object {
 
 import * as stellarSdk from "@stellar/stellar-sdk";
 
-function withStubbedServer(
-  stubFactory: () => object,
-  fn: () => Promise<void>
-): Promise<void> {
+function withStubbedServer(stubFactory: () => object, fn: () => Promise<void>): Promise<void> {
   const original = (stellarSdk.rpc as StubbableRpc).Server;
   (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
@@ -116,86 +111,113 @@ function buildStub(simResult: object) {
 test("getContractConfig maps rate-limit fields correctly", async () => {
   const retval = buildConfigScVal({ rate_limit_max: 7, rate_limit_window: 42 });
 
-  await withStubbedServer(() => buildStub(makeSuccessSimResult(retval)), async () => {
-    const config = await getContractConfig(DEFAULT_OPTS);
+  await withStubbedServer(
+    () => buildStub(makeSuccessSimResult(retval)),
+    async () => {
+      const config = await getContractConfig(DEFAULT_OPTS);
 
-    assert.equal(config.rateLimitMax, 7, "rateLimitMax");
-    assert.equal(config.rateLimitWindow, 42, "rateLimitWindow");
-  });
+      assert.equal(config.rateLimitMax, 7, "rateLimitMax");
+      assert.equal(config.rateLimitWindow, 42, "rateLimitWindow");
+    }
+  );
 });
 
 test("getContractConfig maps unimplemented feature flags to absent/false", async () => {
   const retval = buildConfigScVal({ rate_limit_max: 7, rate_limit_window: 42 });
 
-  await withStubbedServer(() => buildStub(makeSuccessSimResult(retval)), async () => {
-    const config = await getContractConfig(DEFAULT_OPTS);
+  await withStubbedServer(
+    () => buildStub(makeSuccessSimResult(retval)),
+    async () => {
+      const config = await getContractConfig(DEFAULT_OPTS);
 
-    assert.equal(config.paused, false, "paused should default to false");
-    assert.equal(config.feeAmount, undefined, "feeAmount should be undefined");
-    assert.equal(config.feeToken, undefined, "feeToken should be undefined");
-    assert.equal(config.timelockDelay, undefined, "timelockDelay should be undefined");
-    assert.equal(config.allowlistEnabled, false, "allowlistEnabled should default to false");
-  });
+      assert.equal(config.paused, false, "paused should default to false");
+      assert.equal(config.feeAmount, undefined, "feeAmount should be undefined");
+      assert.equal(config.feeToken, undefined, "feeToken should be undefined");
+      assert.equal(config.timelockDelay, undefined, "timelockDelay should be undefined");
+      assert.equal(config.allowlistEnabled, false, "allowlistEnabled should default to false");
+    }
+  );
 });
 
 test("getContractConfig reflects updated limits (set_limits equivalent)", async () => {
   const retval = buildConfigScVal({ rate_limit_max: 20, rate_limit_window: 200 });
 
-  await withStubbedServer(() => buildStub(makeSuccessSimResult(retval)), async () => {
-    const config = await getContractConfig(DEFAULT_OPTS);
-    assert.equal(config.rateLimitMax, 20);
-    assert.equal(config.rateLimitWindow, 200);
-  });
+  await withStubbedServer(
+    () => buildStub(makeSuccessSimResult(retval)),
+    async () => {
+      const config = await getContractConfig(DEFAULT_OPTS);
+      assert.equal(config.rateLimitMax, 20);
+      assert.equal(config.rateLimitWindow, 200);
+    }
+  );
 });
 
 test("getContractConfig returns admin as a non-empty string", async () => {
   const retval = buildConfigScVal({ rate_limit_max: 1, rate_limit_window: 10 });
 
-  await withStubbedServer(() => buildStub(makeSuccessSimResult(retval)), async () => {
-    const config = await getContractConfig(DEFAULT_OPTS);
+  await withStubbedServer(
+    () => buildStub(makeSuccessSimResult(retval)),
+    async () => {
+      const config = await getContractConfig(DEFAULT_OPTS);
 
-    assert.equal(typeof config.admin, "string", "admin is a string");
-    assert.ok(config.admin.length > 0, "admin is non-empty");
-  });
+      assert.equal(typeof config.admin, "string", "admin is a string");
+      assert.ok(config.admin.length > 0, "admin is non-empty");
+    }
+  );
 });
 
 test("getContractConfig throws SorobanZkError on simulation error", async () => {
   const errResult = makeErrorSimResult("contract trap: NotInitialized");
 
-  await withStubbedServer(() => buildStub(errResult), async () => {
-    await assert.rejects(
-      () => getContractConfig(DEFAULT_OPTS),
-      (err: unknown) => err instanceof SorobanZkError
-    );
-  });
+  await withStubbedServer(
+    () => buildStub(errResult),
+    async () => {
+      await assert.rejects(
+        () => getContractConfig(DEFAULT_OPTS),
+        (err: unknown) => err instanceof SorobanZkError
+      );
+    }
+  );
 });
 
 test("getContractConfig throws CONTRACT_INVOCATION_FAILED when result is missing", async () => {
   const noResultSim = { minResourceFee: "100", latestLedger: 1, events: [] };
 
-  await withStubbedServer(() => buildStub(noResultSim), async () => {
-    await assert.rejects(
-      () => getContractConfig(DEFAULT_OPTS),
-      (err: unknown) =>
-        err instanceof SorobanZkError &&
-        err.code === SorobanZkErrorCode.CONTRACT_INVOCATION_FAILED
-    );
-  });
+  await withStubbedServer(
+    () => buildStub(noResultSim),
+    async () => {
+      await assert.rejects(
+        () => getContractConfig(DEFAULT_OPTS),
+        (err: unknown) =>
+          err instanceof SorobanZkError &&
+          err.code === SorobanZkErrorCode.CONTRACT_INVOCATION_FAILED
+      );
+    }
+  );
 });
 
 test("getContractConfig wraps unexpected errors as SorobanZkError", async () => {
   const crashStub = {
-    getNetwork: async () => { throw new Error("fetch failed"); },
-    getAccount: async () => { throw new Error("unreachable"); },
-    simulateTransaction: async () => { throw new Error("unreachable"); }
+    getNetwork: async () => {
+      throw new Error("fetch failed");
+    },
+    getAccount: async () => {
+      throw new Error("unreachable");
+    },
+    simulateTransaction: async () => {
+      throw new Error("unreachable");
+    }
   };
 
-  await withStubbedServer(() => crashStub, async () => {
-    await assert.rejects(
-      () => getContractConfig(DEFAULT_OPTS),
-      (err: unknown) => err instanceof SorobanZkError
-    );
-  });
+  await withStubbedServer(
+    () => crashStub,
+    async () => {
+      await assert.rejects(
+        () => getContractConfig(DEFAULT_OPTS),
+        (err: unknown) => err instanceof SorobanZkError
+      );
+    }
+  );
 });
 
 test("getContractConfig and GetContractConfigOptions are exported from the SDK entry point", async () => {

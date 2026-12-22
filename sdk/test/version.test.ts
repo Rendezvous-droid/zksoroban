@@ -8,7 +8,6 @@ test("getContractVersion surfaces a network error for an unreachable RPC URL", a
   await assert.rejects(
     () => getContractVersion({ ...TESTNET, rpcUrl: "http://127.0.0.1:1" }),
     (error: unknown) =>
-      error instanceof SorobanZkError &&
-      error.code === SorobanZkErrorCode.NETWORK_ERROR
+      error instanceof SorobanZkError && error.code === SorobanZkErrorCode.NETWORK_ERROR
   );
 });

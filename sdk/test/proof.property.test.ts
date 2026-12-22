@@ -25,23 +25,34 @@ function g2(
   yc0: bigint,
   yc1: bigint
 ): [[string, string], [string, string], [string, string]] {
-  return [[xc0.toString(), xc1.toString()], [yc0.toString(), yc1.toString()], ["1", "0"]];
+  return [
+    [xc0.toString(), xc1.toString()],
+    [yc0.toString(), yc1.toString()],
+    ["1", "0"]
+  ];
 }
 
 const validProof = fc
-  .tuple(fieldElement, fieldElement, fieldElement, fieldElement, fieldElement, fieldElement, fieldElement, fieldElement)
-  .map(
-    ([ax, ay, bxc0, bxc1, byc0, byc1, cx, cy]): SnarkjsProof => ({
-      pi_a: g1(ax, ay),
-      pi_b: g2(bxc0, bxc1, byc0, byc1),
-      pi_c: g1(cx, cy),
-      protocol: "groth16"
-    })
-  );
+  .tuple(
+    fieldElement,
+    fieldElement,
+    fieldElement,
+    fieldElement,
+    fieldElement,
+    fieldElement,
+    fieldElement,
+    fieldElement
+  )
+  .map(([ax, ay, bxc0, bxc1, byc0, byc1, cx, cy]): SnarkjsProof => ({
+    pi_a: g1(ax, ay),
+    pi_b: g2(bxc0, bxc1, byc0, byc1),
+    pi_c: g1(cx, cy),
+    protocol: "groth16"
+  }));
 
-const validPublicSignals = fc.array(fieldElement, { minLength: 0, maxLength: 5 }).map((values) =>
-  values.map((v) => v.toString())
-);
+const validPublicSignals = fc
+  .array(fieldElement, { minLength: 0, maxLength: 5 })
+  .map((values) => values.map((v) => v.toString()));
 
 test("formatProof: proofA is always 64 bytes", () => {
   fc.assert(
@@ -84,13 +95,17 @@ test("formatProof: every public input is encoded as exactly 32 bytes", () => {
 
 test("formatProof: public input round-trips through 32-byte big-endian encoding", () => {
   fc.assert(
-    fc.property(validProof, fc.array(fieldElement, { minLength: 1, maxLength: 5 }), (proof, values) => {
-      const publicSignals = values.map((v) => v.toString());
-      const result = formatProof(proof, publicSignals);
-      return result.publicInputs.every(
-        (buf, i) => BigInt("0x" + buf.toString("hex")) === values[i]
-      );
-    })
+    fc.property(
+      validProof,
+      fc.array(fieldElement, { minLength: 1, maxLength: 5 }),
+      (proof, values) => {
+        const publicSignals = values.map((v) => v.toString());
+        const result = formatProof(proof, publicSignals);
+        return result.publicInputs.every(
+          (buf, i) => BigInt("0x" + buf.toString("hex")) === values[i]
+        );
+      }
+    )
   );
 });
 

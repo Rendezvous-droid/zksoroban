@@ -13,17 +13,19 @@ import { Keypair, rpc, xdr } from "@stellar/stellar-sdk";
 
 import { verifyBatchOnChain } from "../src/verify";
 import { SorobanZkError, SorobanZkErrorCode, TESTNET, VerifyBatchOptions } from "../src/types";
-import { InvokeTransaction, StubbableRpc, VALID_PUBLIC_SIGNALS, VALID_SNARKJS_PROOF } from "./fixtures";
+import {
+  InvokeTransaction,
+  StubbableRpc,
+  VALID_PUBLIC_SIGNALS,
+  VALID_SNARKJS_PROOF
+} from "./fixtures";
 
 import * as stellarSdk from "@stellar/stellar-sdk";
 
 const STUB_PASSPHRASE = "Test SDF Network ; September 2015";
 const STUB_KEYPAIR = Keypair.fromRawEd25519Seed(Buffer.alloc(32, 7));
 
-function withStubbedServer(
-  stubFactory: () => object,
-  fn: () => Promise<void>
-): Promise<void> {
+function withStubbedServer(stubFactory: () => object, fn: () => Promise<void>): Promise<void> {
   const original = (stellarSdk.rpc as StubbableRpc).Server;
   (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
@@ -133,28 +135,22 @@ test("verifyBatchOnChain passes caller and one vec argument to verify_batch", as
 });
 
 test("verifyBatchOnChain rejects an empty batch without calling the network", async () => {
-  await assert.rejects(
-    verifyBatchOnChain({ ...DEFAULT_OPTS, items: [] }),
-    (err: unknown) => {
-      assert.ok(err instanceof SorobanZkError);
-      assert.equal(err.code, SorobanZkErrorCode.INVALID_PROOF_FORMAT);
-      return true;
-    }
-  );
+  await assert.rejects(verifyBatchOnChain({ ...DEFAULT_OPTS, items: [] }), (err: unknown) => {
+    assert.ok(err instanceof SorobanZkError);
+    assert.equal(err.code, SorobanZkErrorCode.INVALID_PROOF_FORMAT);
+    return true;
+  });
 });
 
 test("verifyBatchOnChain maps Error(Contract, #2) to RATE_LIMIT_EXCEEDED", async () => {
   await withStubbedServer(
     () => buildSimulationErrorStub("HostError: Error(Contract, #2)"),
     async () => {
-      await assert.rejects(
-        verifyBatchOnChain(DEFAULT_OPTS),
-        (err: unknown) => {
-          assert.ok(err instanceof SorobanZkError);
-          assert.equal(err.code, SorobanZkErrorCode.RATE_LIMIT_EXCEEDED);
-          return true;
-        }
-      );
+      await assert.rejects(verifyBatchOnChain(DEFAULT_OPTS), (err: unknown) => {
+        assert.ok(err instanceof SorobanZkError);
+        assert.equal(err.code, SorobanZkErrorCode.RATE_LIMIT_EXCEEDED);
+        return true;
+      });
     }
   );
 });

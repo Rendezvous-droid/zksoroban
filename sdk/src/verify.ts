@@ -126,7 +126,11 @@ function classifyError(error: unknown): SorobanZkError {
 
   const lowered = message.toLowerCase();
 
-  if (lowered.includes("resource") || lowered.includes("instruction") || lowered.includes("limit")) {
+  if (
+    lowered.includes("resource") ||
+    lowered.includes("instruction") ||
+    lowered.includes("limit")
+  ) {
     return new SorobanZkError(message, SorobanZkErrorCode.RESOURCE_LIMIT_EXCEEDED);
   }
 
@@ -255,7 +259,10 @@ export async function verifyOnChain(opts: VerifyOptions): Promise<VerifyResult> 
   const calldata = resolveCalldata(opts);
   validateCalldata(calldata);
 
-  logger.debug("verifyOnChain", "resolving calldata", { hasBundle: !!opts.bundle, hasCalldata: !!opts.calldata });
+  logger.debug("verifyOnChain", "resolving calldata", {
+    hasBundle: !!opts.bundle,
+    hasCalldata: !!opts.calldata
+  });
 
   try {
     emitProofStage(opts.onProgress, "submit_start");
@@ -303,7 +310,10 @@ export async function verifyOnChain(opts: VerifyOptions): Promise<VerifyResult> 
       );
     }
 
-    logger.debug("verifyOnChain", "transaction submitted", { txHash: sendResult.hash, status: sendResult.status });
+    logger.debug("verifyOnChain", "transaction submitted", {
+      txHash: sendResult.hash,
+      status: sendResult.status
+    });
 
     const started = Date.now();
     while (Date.now() - started < DEFAULT_TIMEOUT_MS) {
@@ -361,12 +371,18 @@ export async function verifyOnChain(opts: VerifyOptions): Promise<VerifyResult> 
     );
   } catch (error) {
     if (error instanceof SorobanZkError) {
-      logger.error("verifyOnChain", "operation failed", { code: error.code, message: error.message });
+      logger.error("verifyOnChain", "operation failed", {
+        code: error.code,
+        message: error.message
+      });
       throw error;
     }
 
     const classified = classifyError(error);
-    logger.error("verifyOnChain", "operation failed", { code: classified.code, message: classified.message });
+    logger.error("verifyOnChain", "operation failed", {
+      code: classified.code,
+      message: classified.message
+    });
     throw classified;
   }
 }
@@ -441,7 +457,10 @@ export async function verifyBatchOnChain(opts: VerifyBatchOptions): Promise<Veri
     const prepared = await server.prepareTransaction(transaction);
     prepared.sign(opts.keypair);
 
-    logger.info("verifyBatchOnChain", "submitting transaction", { contractId: opts.network.contractId, itemCount: opts.items.length });
+    logger.info("verifyBatchOnChain", "submitting transaction", {
+      contractId: opts.network.contractId,
+      itemCount: opts.items.length
+    });
     const sendResult = await server.sendTransaction(prepared);
     if (sendResult.status !== "PENDING" && sendResult.status !== "DUPLICATE") {
       throw new SorobanZkError(
@@ -450,7 +469,10 @@ export async function verifyBatchOnChain(opts: VerifyBatchOptions): Promise<Veri
       );
     }
 
-    logger.debug("verifyBatchOnChain", "transaction submitted", { txHash: sendResult.hash, status: sendResult.status });
+    logger.debug("verifyBatchOnChain", "transaction submitted", {
+      txHash: sendResult.hash,
+      status: sendResult.status
+    });
 
     const started = Date.now();
     while (Date.now() - started < DEFAULT_TIMEOUT_MS) {
@@ -488,7 +510,7 @@ export async function verifyBatchOnChain(opts: VerifyBatchOptions): Promise<Veri
         txHash: batchResult.txHash,
         ledger: batchResult.ledger,
         fee: batchResult.fee,
-        verifiedCount: batchResult.verified.filter(v => v).length,
+        verifiedCount: batchResult.verified.filter((v) => v).length,
         totalCount: batchResult.verified.length
       });
 
@@ -501,12 +523,18 @@ export async function verifyBatchOnChain(opts: VerifyBatchOptions): Promise<Veri
     );
   } catch (error) {
     if (error instanceof SorobanZkError) {
-      logger.error("verifyBatchOnChain", "operation failed", { code: error.code, message: error.message });
+      logger.error("verifyBatchOnChain", "operation failed", {
+        code: error.code,
+        message: error.message
+      });
       throw error;
     }
 
     const classified = classifyError(error);
-    logger.error("verifyBatchOnChain", "operation failed", { code: classified.code, message: classified.message });
+    logger.error("verifyBatchOnChain", "operation failed", {
+      code: classified.code,
+      message: classified.message
+    });
     throw classified;
   }
 }
@@ -559,7 +587,10 @@ export async function estimateVerifyFee(opts: VerifyOptions): Promise<EstimateVe
   const calldata = resolveCalldata(opts);
   validateCalldata(calldata);
 
-  logger.debug("estimateVerifyFee", "resolving calldata", { hasBundle: !!opts.bundle, hasCalldata: !!opts.calldata });
+  logger.debug("estimateVerifyFee", "resolving calldata", {
+    hasBundle: !!opts.bundle,
+    hasCalldata: !!opts.calldata
+  });
 
   try {
     const server = makeServer(opts.network, opts.retry);
@@ -603,17 +634,26 @@ export async function estimateVerifyFee(opts: VerifyOptions): Promise<EstimateVe
     const stroops = BigInt(BASE_FEE) + BigInt(simResult.minResourceFee);
 
     const result = { stroops, xlm: stroopsToXlm(stroops) };
-    logger.info("estimateVerifyFee", "fee estimated", { stroops: result.stroops.toString(), xlm: result.xlm });
+    logger.info("estimateVerifyFee", "fee estimated", {
+      stroops: result.stroops.toString(),
+      xlm: result.xlm
+    });
 
     return result;
   } catch (error) {
     if (error instanceof SorobanZkError) {
-      logger.error("estimateVerifyFee", "operation failed", { code: error.code, message: error.message });
+      logger.error("estimateVerifyFee", "operation failed", {
+        code: error.code,
+        message: error.message
+      });
       throw error;
     }
 
     const classified = classifyError(error);
-    logger.error("estimateVerifyFee", "operation failed", { code: classified.code, message: classified.message });
+    logger.error("estimateVerifyFee", "operation failed", {
+      code: classified.code,
+      message: classified.message
+    });
     throw classified;
   }
 }
@@ -663,7 +703,11 @@ export async function verifyViaRegistry(opts: VerifyViaRegistryOptions): Promise
   const calldata = resolveRegistryCalldata(opts);
   validateCalldata(calldata);
 
-  logger.debug("verifyViaRegistry", "resolving calldata", { hasBundle: !!opts.bundle, hasCalldata: !!opts.calldata, circuitId: opts.circuitId });
+  logger.debug("verifyViaRegistry", "resolving calldata", {
+    hasBundle: !!opts.bundle,
+    hasCalldata: !!opts.calldata,
+    circuitId: opts.circuitId
+  });
 
   try {
     const server = makeServer(opts.network, opts.retry);
@@ -721,16 +765,25 @@ export async function verifyViaRegistry(opts: VerifyViaRegistryOptions): Promise
     }
 
     const verified = Boolean(scValToNative(simResult.result.retval));
-    logger.info("verifyViaRegistry", "verification complete", { circuitId: opts.circuitId, verified });
+    logger.info("verifyViaRegistry", "verification complete", {
+      circuitId: opts.circuitId,
+      verified
+    });
 
     return verified;
   } catch (error) {
     if (error instanceof SorobanZkError) {
-      logger.error("verifyViaRegistry", "operation failed", { code: error.code, message: error.message });
+      logger.error("verifyViaRegistry", "operation failed", {
+        code: error.code,
+        message: error.message
+      });
       throw error;
     }
     const classified = classifyError(error);
-    logger.error("verifyViaRegistry", "operation failed", { code: classified.code, message: classified.message });
+    logger.error("verifyViaRegistry", "operation failed", {
+      code: classified.code,
+      message: classified.message
+    });
     throw classified;
   }
 }
@@ -774,7 +827,9 @@ export async function verifyBatchViaRegistry(
     );
   }
 
-  logger.debug("verifyBatchViaRegistry", "formatting calldata items", { itemCount: opts.items.length });
+  logger.debug("verifyBatchViaRegistry", "formatting calldata items", {
+    itemCount: opts.items.length
+  });
 
   const calldataItems = opts.items.map((item: RegistryBatchItem) => ({
     circuitId: item.circuitId,
@@ -832,16 +887,25 @@ export async function verifyBatchViaRegistry(
 
     const native = scValToNative(simResult.result.retval);
     const results = Array.isArray(native) ? native.map(Boolean) : [];
-    logger.info("verifyBatchViaRegistry", "verification complete", { itemCount: results.length, verifiedCount: results.filter(v => v).length });
+    logger.info("verifyBatchViaRegistry", "verification complete", {
+      itemCount: results.length,
+      verifiedCount: results.filter((v) => v).length
+    });
 
     return results;
   } catch (error) {
     if (error instanceof SorobanZkError) {
-      logger.error("verifyBatchViaRegistry", "operation failed", { code: error.code, message: error.message });
+      logger.error("verifyBatchViaRegistry", "operation failed", {
+        code: error.code,
+        message: error.message
+      });
       throw error;
     }
     const classified = classifyError(error);
-    logger.error("verifyBatchViaRegistry", "operation failed", { code: classified.code, message: classified.message });
+    logger.error("verifyBatchViaRegistry", "operation failed", {
+      code: classified.code,
+      message: classified.message
+    });
     throw classified;
   }
 }
@@ -880,9 +944,7 @@ export interface GetContractConfigOptions {
  * console.log(config.rateLimitMax, config.rateLimitWindow);
  * ```
  */
-export async function getContractConfig(
-  opts: GetContractConfigOptions
-): Promise<ContractConfig> {
+export async function getContractConfig(opts: GetContractConfigOptions): Promise<ContractConfig> {
   const logger: Logger = opts.logger ? createLogger("DEBUG", opts.logger) : defaultLogger;
 
   try {
@@ -954,16 +1016,26 @@ export async function getContractConfig(
       allowlistEnabled: Boolean(raw.allowlist_enabled)
     };
 
-    logger.info("getContractConfig", "config retrieved", { contractId: opts.network.contractId, admin: config.admin, paused: config.paused });
+    logger.info("getContractConfig", "config retrieved", {
+      contractId: opts.network.contractId,
+      admin: config.admin,
+      paused: config.paused
+    });
 
     return config;
   } catch (error) {
     if (error instanceof SorobanZkError) {
-      logger.error("getContractConfig", "operation failed", { code: error.code, message: error.message });
+      logger.error("getContractConfig", "operation failed", {
+        code: error.code,
+        message: error.message
+      });
       throw error;
     }
     const classified = classifyError(error);
-    logger.error("getContractConfig", "operation failed", { code: classified.code, message: classified.message });
+    logger.error("getContractConfig", "operation failed", {
+      code: classified.code,
+      message: classified.message
+    });
     throw classified;
   }
 }

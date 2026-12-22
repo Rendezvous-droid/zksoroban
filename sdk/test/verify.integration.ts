@@ -91,11 +91,7 @@ if (!secretKey || !verifierContractId) {
 
   test("verifyOnChain returns false for a wrong public input value", async () => {
     const wrongSignal = (BigInt(VALID_PUBLIC_SIGNALS[0]) + 1n).toString();
-    const calldata = formatProof(
-      VALID_SNARKJS_PROOF,
-      [wrongSignal],
-      await futureExpiryLedger()
-    );
+    const calldata = formatProof(VALID_SNARKJS_PROOF, [wrongSignal], await futureExpiryLedger());
 
     const result = await verifyOnChain({
       network,
@@ -121,8 +117,7 @@ if (!secretKey || !verifierContractId) {
         calldata
       }),
       (error: unknown) =>
-        error instanceof SorobanZkError &&
-        error.code === SorobanZkErrorCode.PROOF_EXPIRED
+        error instanceof SorobanZkError && error.code === SorobanZkErrorCode.PROOF_EXPIRED
     );
   });
 
@@ -158,8 +153,7 @@ if (!secretKey || !verifierContractId) {
         calldata: overBudgetCalldata
       }),
       (error: unknown) =>
-        error instanceof SorobanZkError &&
-        error.code === SorobanZkErrorCode.RATE_LIMIT_EXCEEDED
+        error instanceof SorobanZkError && error.code === SorobanZkErrorCode.RATE_LIMIT_EXCEEDED
     );
   });
 }

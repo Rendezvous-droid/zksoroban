@@ -6,11 +6,7 @@ import test from "node:test";
 
 import { SnarkjsProof, VerificationKey } from "../src/types";
 import { verifyOffChain } from "../src/verifyOffChain";
-import {
-  VALID_PUBLIC_SIGNALS,
-  VALID_SNARKJS_PROOF,
-  tamperedProofAHex
-} from "./fixtures";
+import { VALID_PUBLIC_SIGNALS, VALID_SNARKJS_PROOF, tamperedProofAHex } from "./fixtures";
 
 function loadVerificationKey(): VerificationKey {
   const vkPath = path.resolve(
@@ -59,8 +55,7 @@ test("verifyOffChain throws for non-groth16 proof", async () => {
         VALID_PUBLIC_SIGNALS,
         VK
       ),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("Groth16")
+    (error: unknown) => error instanceof Error && error.message.includes("Groth16")
   );
 });
 
@@ -75,29 +70,22 @@ test("verifyOffChain throws for missing pi_a", async () => {
   const badProof = { ...VALID_SNARKJS_PROOF, pi_a: null as unknown as SnarkjsProof["pi_a"] };
   await assert.rejects(
     () => verifyOffChain(badProof, VALID_PUBLIC_SIGNALS, VK),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("pi_a")
+    (error: unknown) => error instanceof Error && error.message.includes("pi_a")
   );
 });
 
 test("verifyOffChain throws for non-array publicSignals", async () => {
   await assert.rejects(
     () => verifyOffChain(VALID_SNARKJS_PROOF, "bad" as unknown as string[], VK),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("publicSignals")
+    (error: unknown) => error instanceof Error && error.message.includes("publicSignals")
   );
 });
 
 test("verifyOffChain throws for null verificationKey", async () => {
   await assert.rejects(
     () =>
-      verifyOffChain(
-        VALID_SNARKJS_PROOF,
-        VALID_PUBLIC_SIGNALS,
-        null as unknown as VerificationKey
-      ),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("verificationKey")
+      verifyOffChain(VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS, null as unknown as VerificationKey),
+    (error: unknown) => error instanceof Error && error.message.includes("verificationKey")
   );
 });
 
@@ -108,7 +96,6 @@ test("verifyOffChain throws for non-groth16 verificationKey", async () => {
         ...VK,
         protocol: "plonk"
       }),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("verificationKey")
+    (error: unknown) => error instanceof Error && error.message.includes("verificationKey")
   );
 });

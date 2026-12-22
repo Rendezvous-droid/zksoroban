@@ -19,8 +19,7 @@ const DOC_PROOF_C =
   "11c9db1a44293dd937839d0b271f95fbe7ac78df2331560beed6a29803aac919" +
   "0c3780eb59106c3791d39969fca352f41f146690cda50d1c3c80c5def64501de";
 
-const DOC_PUBLIC_INPUT_0 =
-  "29176100eaa962bdc1fe6c654d6a3c130e96a4d1168b33848b897dc502820133";
+const DOC_PUBLIC_INPUT_0 = "29176100eaa962bdc1fe6c654d6a3c130e96a4d1168b33848b897dc502820133";
 
 test("Vector 1: proofA (G1) matches docs/proof-format.md", () => {
   const calldata = formatProof(VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS);
