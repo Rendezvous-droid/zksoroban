@@ -57,3 +57,25 @@ it, and say why in the PR — the same way a deliberate contract-cost
 increase gets explained when updating
 [`contracts/verifier/baseline-cost.json`](../contracts/verifier/baseline-cost.json)
 (see [`docs/performance.md`](../docs/performance.md)).
+
+### Mutation testing
+
+```sh
+npm run test:mutation
+```
+
+Runs [Stryker](https://stryker-mutator.io) over `src/proof.ts`,
+`src/poseidon.ts` and `src/serialize.ts`: it makes small breaking changes to
+that code and checks the tests notice. The HTML report lands in
+`reports/mutation/index.html`, and the command fails if the score drops
+below 80%. It was 85.53% when this was added.
+
+Most of what survives in `proof.ts` is defensive checks that can't be
+reached, because `validateProofInput` rejects the same input first.
+
+It takes about a minute, and isn't part of CI. Stryker edits the source files
+in place while it runs and restores them at the end, so commit your work
+first. If a run gets killed, `git checkout sdk/src` puts them back.
+
+When you add a test file that covers encoding, list it under
+`tap.testFiles` in `stryker.config.json`.

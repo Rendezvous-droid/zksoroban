@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/core/schema/stryker-schema.json",
+  "mutate": ["src/proof.ts", "src/poseidon.ts", "src/serialize.ts"],
+  "testRunner": "tap",
+  "plugins": ["@stryker-mutator/tap-runner"],
+  "tap": {
+    "testFiles": [
+      "test/proof.test.ts",
+      "test/proof.property.test.ts",
+      "test/encodingVectors.test.ts",
+      "test/vectors.test.ts",
+      "test/expiry.test.ts",
+      "test/formatVerifyingKey.test.ts",
+      "test/poseidon.test.ts",
+      "test/serialize.test.ts",
+      "test/encodingErrors.test.ts"
+    ],
+    "nodeArgs": [
+      "--import",
+      "tsx",
+      "--test-reporter=tap",
+      "-r",
+      "{{hookFile}}",
+      "{{testFile}}"
+    ]
+  },
+  "coverageAnalysis": "perTest",
+  "inPlace": true,
+  "reporters": ["clear-text", "progress-append-only", "html", "json"],
+  "htmlReporter": { "fileName": "reports/mutation/index.html" },
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "thresholds": { "high": 90, "low": 80, "break": 80 }
+}

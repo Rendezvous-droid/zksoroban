@@ -116,6 +116,9 @@ sense.
   the same check.
 - **sdk**: opt-in retry with exponential backoff (`RetryOptions`) for
   every RPC-touching call (#233).
+- **sdk**: mutation testing for the proof encoding code
+  (`npm run test:mutation`), plus the boundary and error-path tests it
+  showed were missing.
 - **circuits**: depth-20 Poseidon Merkle inclusion circuit (#153),
   min-max range proof circuit (#154), and 2-of-3 threshold proof circuit
   (#155).

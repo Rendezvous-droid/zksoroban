@@ -32,6 +32,7 @@
     "check:bundle-size": "node scripts/check-bundle-size.cjs",
     "lint": "tsc -p tsconfig.json --noEmit && eslint .",
     "format": "node ../scripts/format.mjs",
+    "test:mutation": "stryker run",
     "test": "npm run build && tsx --test --require ./test/snapshot-setup.ts --test-force-exit test/**/*.ts",
     "test:unit": "node scripts/test-unit.cjs",
     "test:golden": "tsx scripts/golden.ts"
@@ -45,6 +46,8 @@
     "snarkjs": "^0.7.5"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/tap-runner": "^10.2.0",
     "@types/node": "^26.5.1",
     "c8": "^12.0.0",
     "fast-check": "^4.10.2",
