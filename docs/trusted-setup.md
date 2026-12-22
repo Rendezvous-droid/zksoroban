@@ -6,7 +6,7 @@
 > is enough to create fake proofs. Run your own ceremony before real value
 > depends on a circuit.
 
-This guide covers a full Groth16 setup with snarkjs, from the first file to a checked verification key. It uses `circuits/poseidon_preimage` as the example. Every command was run with snarkjs 0.7.6 and circom 2.2.3, and the output shown is what they printed. Your hashes will differ, because each contribution is random.
+This guide covers a full Groth16 setup with snarkjs, from the first file to a checked verification key. It uses `circuits/poseidon_preimage` as the example. The commands were run with snarkjs 0.7.6 and circom 2.2.3, and the output shown is from those runs, except for the long check in [Option A](#option-a-use-an-existing-ceremony-recommended), where it is the success message snarkjs prints for any valid file. Your hashes will differ, because each contribution is random.
 
 New terms are explained in the [ZK primer](zk-primer.md).
 
@@ -74,13 +74,13 @@ curl -fLO https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_008
 snarkjs powersoftau verify ppot_0080_10.ptau
 ```
 
-The end of the output should be:
+If the file is valid, the output ends with:
 
 ```text
 [INFO]  snarkJS: Powers of Tau Ok!
 ```
 
-Verification checks all the contributions one by one, so it takes a few minutes even for this small file. Don't skip it. If you use this option, use `ppot_0080_10.ptau` wherever the rest of this guide says `pot10_final.ptau`, and go straight to [Circuit-Specific Setup](#circuit-specific-setup).
+Verification checks all the contributions one by one, so it is slow even for this small file. Expect it to take more than ten minutes. Don't skip it. If you use this option, use `ppot_0080_10.ptau` wherever the rest of this guide says `pot10_final.ptau`, and go straight to [Circuit-Specific Setup](#circuit-specific-setup).
 
 ### Option B: run your own
 
