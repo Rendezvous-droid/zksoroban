@@ -67,7 +67,7 @@ A `.ptau` file of power `n` covers up to 2^n constraints. Power 10 (1,024) is co
 
 ### Option A: use an existing ceremony (recommended)
 
-The Perpetual Powers of Tau project publishes files that are ready for phase 2, listed in [its README](https://github.com/privacy-ethereum/perpetualpowersoftau#prepared-and-truncated-files). This is the power 10 one, made after 80 contributions:
+The Perpetual Powers of Tau project publishes files that are ready for phase 2, listed in [its README](https://github.com/privacy-ethereum/perpetualpowersoftau#prepared-and-truncated-files). This is the power 10 one, from round 80 of the ceremony:
 
 ```bash
 curl -fLO https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_10.ptau
@@ -80,7 +80,7 @@ If the file is valid, the output ends with:
 [INFO]  snarkJS: Powers of Tau Ok!
 ```
 
-Verification checks all the contributions one by one, so it is slow even for this small file. Expect it to take more than ten minutes. Don't skip it. If you use this option, use `ppot_0080_10.ptau` wherever the rest of this guide says `pot10_final.ptau`, and go straight to [Circuit-Specific Setup](#circuit-specific-setup).
+Verification checks all the contributions one by one, and repeats the random beacon at the end, which is 2^31 hash steps for this file. Expect it to take hours in snarkjs, whatever the file size. Don't skip it for a production setup. If you use this option, use `ppot_0080_10.ptau` wherever the rest of this guide says `pot10_final.ptau`, and go straight to [Circuit-Specific Setup](#circuit-specific-setup).
 
 ### Option B: run your own
 
