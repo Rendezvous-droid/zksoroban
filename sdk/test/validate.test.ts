@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { formatProof } from "../src/proof";
 import { verifyOnChain } from "../src/verify";
-import { SorobanZkError, SorobanZkErrorCode, ZkInputError } from "../src/types";
+import { SnarkjsProof, SorobanZkError, SorobanZkErrorCode, ZkInputError } from "../src/types";
 import { validateCalldata, validateProofInput } from "../src/validate";
 import { Keypair } from "@stellar/stellar-sdk";
 import { VALID_PUBLIC_SIGNALS, VALID_SNARKJS_PROOF, calldataBuffersFromHex } from "./fixtures";
@@ -44,8 +44,8 @@ test("ZkInputError is also a SorobanZkError so existing callers keep working", (
 });
 
 test("invalid shape 1: pi_a wrong array length", () => {
-  const proof = clone(VALID_SNARKJS_PROOF) as any;
-  proof.pi_a = ["1"];
+  const proof = clone(VALID_SNARKJS_PROOF);
+  proof.pi_a = ["1"] as unknown as SnarkjsProof["pi_a"];
 
   assert.throws(
     () => validateProofInput(proof, VALID_PUBLIC_SIGNALS),
@@ -57,8 +57,8 @@ test("invalid shape 1: pi_a wrong array length", () => {
 });
 
 test("invalid shape 2: pi_a element is not a string", () => {
-  const proof = clone(VALID_SNARKJS_PROOF) as any;
-  proof.pi_a[0] = 42;
+  const proof = clone(VALID_SNARKJS_PROOF);
+  proof.pi_a[0] = 42 as unknown as string;
 
   assert.throws(
     () => validateProofInput(proof, VALID_PUBLIC_SIGNALS),
@@ -116,8 +116,8 @@ test("invalid shape 6: public input does not fit in 32 bytes", () => {
 });
 
 test("invalid shape 7: pi_b row is not an array", () => {
-  const proof = clone(VALID_SNARKJS_PROOF) as any;
-  proof.pi_b[1] = "not-a-row";
+  const proof = clone(VALID_SNARKJS_PROOF);
+  proof.pi_b[1] = "not-a-row" as unknown as [string, string];
 
   assert.throws(
     () => validateProofInput(proof, VALID_PUBLIC_SIGNALS),

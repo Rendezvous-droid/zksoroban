@@ -13,8 +13,7 @@ import {
   poseidon,
   verifyViaRegistry
 } from "@zksoroban/sdk";
-
-const snarkjs: any = require("snarkjs");
+import * as snarkjs from "snarkjs";
 
 // contracts/registry, not the old single-circuit contracts/verifier — see
 // docs/architecture.md#verifying-key-registry. poseidon_preimage is

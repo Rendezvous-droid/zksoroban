@@ -8,9 +8,15 @@
     "test:circuits": "mocha circuits/test/**/*.test.js --timeout 120000"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "circom_tester": "^0.0.24",
     "circomlib": "^2.0.5",
     "circomlibjs": "^0.1.7",
-    "mocha": "^11.7.6"
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "mocha": "^11.7.6",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

@@ -10,10 +10,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { xdr, scValToNative, Keypair } from "@stellar/stellar-sdk";
+import { xdr, Keypair } from "@stellar/stellar-sdk";
 
 import { getContractConfig, GetContractConfigOptions } from "../src/verify";
-import { ContractConfig, SorobanZkError, SorobanZkErrorCode, TESTNET } from "../src/types";
+import { SorobanZkError, SorobanZkErrorCode, TESTNET } from "../src/types";
+import { StubbableRpc } from "./fixtures";
 
 // ---------------------------------------------------------------------------
 // A stable deterministic admin address used in simulated results
@@ -21,7 +22,6 @@ import { ContractConfig, SorobanZkError, SorobanZkErrorCode, TESTNET } from "../
 
 // Derive a stable address from a fixed seed so the test is reproducible.
 const STUB_ADMIN_KP = Keypair.fromRawEd25519Seed(Buffer.alloc(32, 42));
-const STUB_ADMIN_ADDRESS = STUB_ADMIN_KP.publicKey(); // GAMX62ZD4FWIKMWGVPEDR6…
 const STUB_PASSPHRASE = "Test SDF Network ; September 2015";
 
 // ---------------------------------------------------------------------------
@@ -81,12 +81,12 @@ function withStubbedServer(
   stubFactory: () => object,
   fn: () => Promise<void>
 ): Promise<void> {
-  const original = (stellarSdk.rpc as any).Server;
-  (stellarSdk.rpc as any).Server = function () {
+  const original = (stellarSdk.rpc as StubbableRpc).Server;
+  (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
   };
   return fn().finally(() => {
-    (stellarSdk.rpc as any).Server = original;
+    (stellarSdk.rpc as StubbableRpc).Server = original;
   });
 }
 

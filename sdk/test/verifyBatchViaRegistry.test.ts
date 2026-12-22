@@ -18,7 +18,7 @@ import {
   TESTNET,
   VerifyBatchViaRegistryOptions
 } from "../src/types";
-import { VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS } from "./fixtures";
+import { InvokeTransaction, StubbableRpc, VALID_PUBLIC_SIGNALS, VALID_SNARKJS_PROOF } from "./fixtures";
 
 import * as stellarSdk from "@stellar/stellar-sdk";
 
@@ -28,12 +28,12 @@ function withStubbedServer(
   stubFactory: () => object,
   fn: () => Promise<void>
 ): Promise<void> {
-  const original = (stellarSdk.rpc as any).Server;
-  (stellarSdk.rpc as any).Server = function () {
+  const original = (stellarSdk.rpc as StubbableRpc).Server;
+  (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
   };
   return fn().finally(() => {
-    (stellarSdk.rpc as any).Server = original;
+    (stellarSdk.rpc as StubbableRpc).Server = original;
   });
 }
 
@@ -57,7 +57,7 @@ function buildStub(simResult: object, capturedArgs: { args?: xdr.ScVal[] } = {})
     getAccount: async (_id: string): Promise<never> => {
       throw new Error("account not found (stub)");
     },
-    simulateTransaction: async (tx: any) => {
+    simulateTransaction: async (tx: InvokeTransaction) => {
       const op = tx.operations[0];
       capturedArgs.args = op.func.invokeContract.args;
       return simResult;

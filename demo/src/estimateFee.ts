@@ -18,8 +18,7 @@ import path from "node:path";
 import { Keypair } from "@stellar/stellar-sdk";
 
 import { ProofBundle, TESTNET, estimateVerifyFee, poseidon, verifyOnChain } from "@zksoroban/sdk";
-
-const snarkjs: any = require("snarkjs");
+import * as snarkjs from "snarkjs";
 
 function requireEnv(name: string): string {
   const value = process.env[name];

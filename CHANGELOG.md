@@ -109,6 +109,7 @@ sense.
   success path, plus interactive readline prompts replacing the old
   hardcoded values (#190, #157).
 - **infra**: CodeQL static analysis for TypeScript and Rust in CI (#175).
+- **infra**: ESLint and Prettier for `sdk/` and `demo/`, checked in CI.
 - **infra**: automated npm publishing on `v*` tag push, with
   `--provenance` attestation (#191).
 - **docs**: `docs/tutorial-first-proof.md` end-to-end walkthrough (#1),

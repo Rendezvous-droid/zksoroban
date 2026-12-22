@@ -7,6 +7,7 @@
 // `--require` loads this as CommonJS, so this file uses require()/module
 // syntax rather than import/export -- an ESM-style version here fails to
 // load (silently, as a warning) and cancels the rest of the suite.
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { snapshot } = require("node:test");
 const path = require("node:path");
 

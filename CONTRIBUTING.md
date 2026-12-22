@@ -16,6 +16,23 @@ Before submitting changes:
 4. If you change proof encoding or verifier behavior, update `docs/proof-format.md`.
 5. If you change the circuit or hashing assumptions, update `docs/architecture.md` and `docs/poseidon-parameters.md`.
 
+### Linting and formatting
+
+Run these before opening a PR that touches TypeScript. CI runs the same checks
+and fails on any error:
+
+```bash
+npm install                                # once, from the repo root
+npm run lint --workspace=sdk --workspace=demo
+npm run format --workspace=sdk --workspace=demo
+```
+
+`lint` type-checks and then runs ESLint. `format` rewrites files with Prettier.
+To only check formatting, as CI does, add `-- --check`.
+
+If your branch conflicts with `main` only because of formatting, run
+`npm run format` on your branch first and then merge.
+
 ## Scope Notes
 
 - The current verifier keeps state to a minimum (admin address, rate-limit
@@ -40,7 +57,8 @@ Every PR is pre-filled with the checklist in
 item maps directly to a Development Expectation above:
 
 - **Tests added or updated** — matches items 1–2.
-- **`npm run lint` passes** — the SDK and demo TypeScript must type-check;
+- **`npm run lint` passes** — the SDK and demo TypeScript must type-check
+  and pass ESLint;
   this is what caught a real missing-import bug that had shipped silently
   because neither package had a lint step before.
 - **`cargo test` passes** — covers both `contracts/verifier/` and

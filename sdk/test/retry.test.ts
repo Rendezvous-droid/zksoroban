@@ -24,6 +24,7 @@ import {
 } from "../src/retry";
 import { getContractConfig, verifyOnChain } from "../src/verify";
 import { RetryOptions, SorobanZkErrorCode, TESTNET, VerifyOptions } from "../src/types";
+import { StubbableRpc } from "./fixtures";
 
 import * as stellarSdk from "@stellar/stellar-sdk";
 
@@ -324,12 +325,12 @@ function withStubbedServer(
   stubFactory: () => object,
   fn: () => Promise<void>
 ): Promise<void> {
-  const original = (stellarSdk.rpc as any).Server;
-  (stellarSdk.rpc as any).Server = function () {
+  const original = (stellarSdk.rpc as StubbableRpc).Server;
+  (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
   };
   return fn().finally(() => {
-    (stellarSdk.rpc as any).Server = original;
+    (stellarSdk.rpc as StubbableRpc).Server = original;
   });
 }
 
@@ -358,7 +359,7 @@ function buildFlakyStub(failGetNetworkFirstN: number, captured: { counts: number
       return { passphrase: STUB_PASSPHRASE };
     },
     getAccount: async (id: string) => new stellarSdk.Account(id, "0"),
-    prepareTransaction: async (tx: any) => tx,
+    prepareTransaction: async (tx: unknown) => tx,
     sendTransaction: async () => ({ status: "PENDING", hash: "a".repeat(64) }),
     getTransaction: async (hash: string) => ({
       status: rpc.Api.GetTransactionStatus.SUCCESS,

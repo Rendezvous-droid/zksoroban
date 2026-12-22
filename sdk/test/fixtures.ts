@@ -1,6 +1,18 @@
 import { Buffer } from "node:buffer";
 
+import type { xdr } from "@stellar/stellar-sdk";
+
 import { SnarkjsProof } from "../src/types";
+
+/** The rpc module with a replaceable Server, so tests can swap in a stub. */
+export interface StubbableRpc {
+  Server: unknown;
+}
+
+/** The part of a contract-call transaction the RPC stubs read. */
+export interface InvokeTransaction {
+  operations: { func: { invokeContract: { args: xdr.ScVal[] } } }[];
+}
 
 export const VALID_PROOF_A_HEX =
   "1c9f4896deda7ee2355d0450495c287824c2d7a7273526cb4e379a2bb7331bef2774e1ccdf712d4b913fa2fb73a9e9d3c411325f0a606457672dde2e164feccf";

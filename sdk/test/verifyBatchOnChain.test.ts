@@ -13,7 +13,7 @@ import { Keypair, rpc, xdr } from "@stellar/stellar-sdk";
 
 import { verifyBatchOnChain } from "../src/verify";
 import { SorobanZkError, SorobanZkErrorCode, TESTNET, VerifyBatchOptions } from "../src/types";
-import { VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS } from "./fixtures";
+import { InvokeTransaction, StubbableRpc, VALID_PUBLIC_SIGNALS, VALID_SNARKJS_PROOF } from "./fixtures";
 
 import * as stellarSdk from "@stellar/stellar-sdk";
 
@@ -24,12 +24,12 @@ function withStubbedServer(
   stubFactory: () => object,
   fn: () => Promise<void>
 ): Promise<void> {
-  const original = (stellarSdk.rpc as any).Server;
-  (stellarSdk.rpc as any).Server = function () {
+  const original = (stellarSdk.rpc as StubbableRpc).Server;
+  (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
   };
   return fn().finally(() => {
-    (stellarSdk.rpc as any).Server = original;
+    (stellarSdk.rpc as StubbableRpc).Server = original;
   });
 }
 
@@ -76,7 +76,7 @@ function buildSuccessStub(returnValues: boolean[], capturedArgs: { args?: xdr.Sc
   return {
     getNetwork: async () => ({ passphrase: STUB_PASSPHRASE }),
     getAccount: async (id: string) => new stellarSdk.Account(id, "0"),
-    prepareTransaction: async (tx: any) => {
+    prepareTransaction: async (tx: InvokeTransaction) => {
       const op = tx.operations[0];
       capturedArgs.args = op.func.invokeContract.args;
       return tx;
