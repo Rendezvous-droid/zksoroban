@@ -108,6 +108,8 @@ sense.
 - **demo**: a second, failing-proof scenario alongside the original
   success path, plus interactive readline prompts replacing the old
   hardcoded values (#190, #157).
+- **docs**: `docs/circuit-auditing.md`, a guide and PR checklist for finding
+  soundness bugs in circuits, with an audit of `poseidon_preimage`.
 - **infra**: CodeQL static analysis for TypeScript and Rust in CI (#175).
 - **infra**: automated npm publishing on `v*` tag push, with
   `--provenance` attestation (#191).

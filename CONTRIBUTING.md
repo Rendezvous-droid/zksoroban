@@ -15,6 +15,7 @@ Before submitting changes:
 3. If you change the circuit, regenerate the setup artifacts and confirm the verifier constants still match.
 4. If you change proof encoding or verifier behavior, update `docs/proof-format.md`.
 5. If you change the circuit or hashing assumptions, update `docs/architecture.md` and `docs/poseidon-parameters.md`.
+6. If you add or change a circuit, review it with [`docs/circuit-auditing.md`](docs/circuit-auditing.md) and put its checklist in your PR.
 
 ## Scope Notes
 
