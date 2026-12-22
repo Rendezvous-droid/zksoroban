@@ -115,6 +115,8 @@ sense.
   `docs/security-model.md` threat analysis, a security audit checklist
   for the verifier contract (#179), and byte-level encoding test vectors
   with common gotchas (#156).
+- **docs**: `docs/glossary.md`, short definitions of the ZK and Soroban
+  terms used across the docs.
 - Canonical test vectors for cross-language SDK/contract interoperability
   (#146).
 

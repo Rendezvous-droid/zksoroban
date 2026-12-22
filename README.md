@@ -14,6 +14,8 @@ Follow the step-by-step tutorial: [docs/tutorial-first-proof.md](docs/tutorial-f
 
 It covers prerequisites, Testnet account funding, exact commands, expected output, and a troubleshooting section.
 
+Not sure what a term means? See the [glossary](docs/glossary.md).
+
 ## Quick Start
 
 1. Install prerequisites: Node.js 22+, Rust, Stellar CLI, `make`, and `circom`.
