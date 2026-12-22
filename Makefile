@@ -1,4 +1,4 @@
-.PHONY: help install build build-contract build-sdk test test-contract test-sdk test-circuits lint demo clean verifier-cost-check update-verifier-cost-baseline
+.PHONY: help install build build-contract build-sdk test test-contract test-sdk test-circuits lint demo clean verifier-cost-check update-verifier-cost-baseline update-verifier-storage-baseline
 
 CIRCUIT_DIR := circuits/poseidon_preimage
 CIRCUIT_BUILD := $(CIRCUIT_DIR)/build
@@ -14,6 +14,7 @@ help:
 	@echo "  make demo          Run the end-to-end demo"
 	@echo "  make verifier-cost-check           Check verify_proof's instruction cost against the committed baseline"
 	@echo "  make update-verifier-cost-baseline Re-measure verify_proof's instruction cost and commit it as the new baseline"
+	@echo "  make update-verifier-storage-baseline Recount the verifier's storage entries and write them as the new baseline"
 	@echo "  make clean         Remove generated build artifacts and node_modules"
 
 install:
@@ -48,6 +49,9 @@ verifier-cost-check: build-contract
 
 update-verifier-cost-baseline: build-contract
 	UPDATE_COST_BASELINE=1 cargo test --manifest-path $(CONTRACT_MANIFEST) --test cost_regression -- --nocapture
+
+update-verifier-storage-baseline:
+	UPDATE_STORAGE_BASELINE=1 cargo test --manifest-path $(CONTRACT_MANIFEST) --lib storage_entry_count_within_baseline
 
 lint:
 	cargo fmt --manifest-path $(CONTRACT_MANIFEST) -- --check

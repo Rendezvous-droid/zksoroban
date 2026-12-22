@@ -11,6 +11,7 @@ with the contracts and circuits.
 ```sh
 npm test         # build + run the full suite (sdk/test/**/*.ts)
 npm run test:unit  # same thing, by its more conventional name
+npm run test:unit -- --coverage # also writes coverage/lcov.info
 npm run test:golden # golden-file CLI output check (see scripts/golden.ts)
 ```
 

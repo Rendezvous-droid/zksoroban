@@ -251,10 +251,10 @@ abort the operation it's reporting on.
 
 ## Contract Layer
 
-The Soroban verifier contract stores no proofs or nullifiers, but it is
-no longer fully stateless: it holds an admin address, per-caller
-rate-limit state (see Auth Model below), and — as of the storage-backed
-verifying key — the verifying key itself.
+The Soroban verifier contract stores no proofs, but it is not stateless:
+it holds an admin address, per-caller rate-limit state, the verifying
+key, and a nullifier for every accepted proof. See Storage Schema below
+for the full list.
 
 The contract:
 
@@ -310,6 +310,33 @@ auth model was evaluated against, and
 security model (guarantees, trust assumptions, and threat model)
 that application developers building on `zksoroban` should read before
 relying on any of this.
+
+### Storage Schema
+
+Every key `contracts/verifier` can write (`DataKey` in
+`contracts/verifier/src/lib.rs`):
+
+| Key | Value type | Storage | Written by | Entries |
+|---|---|---|---|---|
+| `Admin` | `Address` | instance | constructor, `accept_admin` | 1 |
+| `PendingAdmin` | `Address` | instance | `propose_admin` | 0 or 1 |
+| `Limits` | `Limits` | instance | constructor, `set_limits` | 1 |
+| `Vk` | `VerifyingKey` | instance | constructor, `execute_vk_update` | 1 |
+| `VkUpdateDelay` | `u32` | instance | constructor | 1 |
+| `PendingVkUpdate` | `(VerifyingKey, u32)` | instance | `propose_vk_update` | 0 or 1 |
+| `Paused` | `bool` | instance | `pause`, `unpause` | 0 or 1 |
+| `AllowlistEnabled` | `bool` | instance | `set_allowlist_mode` | 0 or 1 |
+| `Allowlist(Address)` | `bool` | instance | `add_to_allowlist` | one per listed address |
+| `VerificationCount(BytesN<32>)` | `u64` | instance | successful verification | one per distinct set of public inputs |
+| `CallCount(Address, u32)` | `u32` | temporary | every verification attempt that isn't rolled back | one per caller per window, until it expires |
+| `Nullifier(BytesN<32>)` | `bool` | persistent | successful verification | one per accepted proof |
+
+`storage_entry_count_within_baseline` in `contracts/verifier/src/tests.rs`
+runs a fixed sequence (construction, five verifications, two admin calls)
+and fails if any storage type ends up with more entries than
+`contracts/verifier/storage-baseline.json` allows. If a change needs more
+storage, run `make update-verifier-storage-baseline`, commit the new file,
+update the table above, and fill in the PR's Storage Impact section.
 
 ### Rate-Limit Storage
 

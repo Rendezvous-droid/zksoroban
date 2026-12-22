@@ -14,6 +14,9 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test --workspace=sdk
+      # `npm test` builds the SDK first, so dist/browser exists by now.
+      - name: Check browser bundle size
+        run: npm run check:bundle-size --workspace=sdk
 
   demo:
     runs-on: ubuntu-latest
@@ -47,6 +50,45 @@ jobs:
       - run: cargo test --manifest-path contracts/verifier/Cargo.toml --locked
       - run: cargo test --manifest-path contracts/registry/Cargo.toml --locked
       - run: cargo test --manifest-path contracts/examples/proof-gate/Cargo.toml --locked
+
+  # Separate from the sdk/contract jobs above so an upload problem on
+  # Codecov's side can't fail the checks that gate merging.
+  coverage-sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run test:unit --workspace=sdk -- --coverage
+      - uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: sdk/coverage/lcov.info
+          disable_search: true
+          flags: sdk
+
+  coverage-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      # tests/cost_regression.rs reads the release wasm, same as in the
+      # contract job.
+      - name: Build verifier release wasm
+        run: cargo build --manifest-path contracts/verifier/Cargo.toml --target wasm32v1-none --release --locked
+      - run: cargo llvm-cov --manifest-path contracts/verifier/Cargo.toml --locked --lcov --output-path contracts/verifier/lcov.info
+      - uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: contracts/verifier/lcov.info
+          disable_search: true
+          flags: contract
 
   circuits:
     runs-on: ubuntu-latest

@@ -18,6 +18,9 @@ sense.
 
 ### Added
 
+- **contracts**: storage entry regression test for `contracts/verifier`,
+  checked against `contracts/verifier/storage-baseline.json`, plus a
+  storage schema table in `docs/architecture.md`.
 - **sdk**: optional `onProgress` progress callback on `generateProof`
   (`@zksoroban/sdk/browser`) and `verifyOnChain`, reporting the real
   `witness_start`/`witness_done`/`proof_start`/`proof_done` and
@@ -34,9 +37,13 @@ sense.
   shape losslessly; rejects an unrecognized version or a corrupted/
   truncated byte array with a typed error. See
   `docs/proof-format.md`'s "Storage/Transport Serialization" section (#33).
+- **circuits**: `commitment_equality` — proves two Poseidon commitments
+  with different nonces hide the same value.
 - **sdk**: `NetworkConfig` type (`{ rpcUrl, networkPassphrase, contractId }`)
   and `TESTNET`/`MAINNET`/`LOCAL` presets — see the "Changed" entry
   below and `docs/architecture.md`'s "Network Configuration" section (#40).
+- **docs**: `docs/tutorials/private-allowlist.md`, building a members-only
+  gate with `merkle_inclusion` and `contracts/registry`.
 - **contracts+sdk**: per-proof replay protection on `contracts/verifier`
   — a `Nullifier(sha256(proof_a))` stored in persistent storage on every
   successful verification rejects a repeat of the exact same proof with
@@ -46,6 +53,8 @@ sense.
   per-secret — see `docs/security.md`'s Guarantees and Non-Guarantees
   section for the exact scope. `verifyOnChain` maps the new contract
   error to `SorobanZkErrorCode.ALREADY_USED` (#11).
+- **docs**: `docs/deployment.md`, a runbook for deploying, testing and
+  recovering a `contracts/verifier` deployment.
 - **contracts**: timelocked verifying-key updates on `contracts/verifier`
   — `propose_vk_update`/`execute_vk_update` replace the old immediate
   `update_vk`, with a `vk_update_delay` (in ledgers, fixed at
@@ -53,6 +62,8 @@ sense.
   `execute_vk_update` is permissionless once the delay elapses;
   `get_pending_vk_update()` exposes the pending change and its effective
   ledger to anyone watching (#46).
+- **circuits**: `age_verification` — proves a committed birthdate is at
+  least 18 years before a public date.
 - **testing**: CI regression check for `verify_proof`'s instruction cost
   (`contracts/verifier/tests/cost_regression.rs`) — fails if it exceeds
   `contracts/verifier/baseline-cost.json`'s baseline by more than 10%.
@@ -100,6 +111,9 @@ sense.
   registering a circuit's verifying key with `contracts/registry` (#219).
 - **sdk**: browser-compatible proof generation bundle, and a dual
   ESM/CJS build output for `sdk/dist`.
+- **sdk**: `npm run build:browser` prints the gzipped browser bundle size
+  and fails above the budget set in `sdk/package.json` (500 KB). CI runs
+  the same check.
 - **sdk**: opt-in retry with exponential backoff (`RetryOptions`) for
   every RPC-touching call (#233).
 - **sdk**: mutation testing for the proof encoding code
@@ -108,16 +122,24 @@ sense.
 - **circuits**: depth-20 Poseidon Merkle inclusion circuit (#153),
   min-max range proof circuit (#154), and 2-of-3 threshold proof circuit
   (#155).
+- **docs**: `docs/trusted-setup.md`, how to run and verify a trusted setup
+  ceremony for production.
 - **demo**: a second, failing-proof scenario alongside the original
   success path, plus interactive readline prompts replacing the old
   hardcoded values (#190, #157).
+- **docs**: `docs/circuit-auditing.md`, a guide and PR checklist for finding
+  soundness bugs in circuits, with an audit of `poseidon_preimage`.
 - **infra**: CodeQL static analysis for TypeScript and Rust in CI (#175).
 - **infra**: automated npm publishing on `v*` tag push, with
   `--provenance` attestation (#191).
+- **infra**: SDK and verifier contract coverage uploaded to Codecov from
+  CI. `npm run test:unit -- --coverage` writes `sdk/coverage/lcov.info`.
 - **docs**: `docs/tutorial-first-proof.md` end-to-end walkthrough (#1),
   `docs/security-model.md` threat analysis, a security audit checklist
   for the verifier contract (#179), and byte-level encoding test vectors
   with common gotchas (#156).
+- **docs**: `docs/glossary.md`, short definitions of the ZK and Soroban
+  terms used across the docs.
 - Canonical test vectors for cross-language SDK/contract interoperability
   (#146).
 
