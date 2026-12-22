@@ -20,16 +20,20 @@
   "files": [
     "dist"
   ],
+  "browserBundle": {
+    "maxGzipKB": 500
+  },
   "scripts": {
     "build": "npm run build:cjs && npm run build:esm && npm run build:types && npm run build:browser && node scripts/postbuild.cjs",
     "build:cjs": "tsc -p tsconfig.cjs.json",
     "build:esm": "tsc -p tsconfig.esm.json",
     "build:types": "tsc -p tsconfig.types.json",
-    "build:browser": "vite build",
+    "build:browser": "vite build && npm run check:bundle-size",
+    "check:bundle-size": "node scripts/check-bundle-size.cjs",
     "lint": "tsc -p tsconfig.json --noEmit && eslint .",
     "format": "node ../scripts/format.mjs",
     "test": "npm run build && tsx --test --require ./test/snapshot-setup.ts --test-force-exit test/**/*.ts",
-    "test:unit": "npm test",
+    "test:unit": "node scripts/test-unit.cjs",
     "test:golden": "tsx scripts/golden.ts"
   },
   "dependencies": {
@@ -42,6 +46,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.5.1",
+    "c8": "^12.0.0",
     "fast-check": "^4.10.2",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2",

@@ -2,6 +2,8 @@
 
 Zero-knowledge proofs let someone prove that a statement is true without revealing the private data that makes it true. In `zksoroban`, the statement is simple: "I know a secret whose Poseidon hash equals this public commitment." The secret stays private, while the verifier only learns that the math checks out.
 
+If a term here is new to you, look it up in the [glossary](glossary.md).
+
 For Stellar developers, the important shift is that Protocol 25 introduced native cryptographic host functions for BN254 elliptic curve operations and Poseidon permutations. That matters because zk systems are usually blocked by one of two costs: proof generation off-chain or proof verification on-chain. Proof generation is still expensive and remains off-chain, but Protocol 25 removes the biggest on-chain bottleneck by giving Soroban contracts access to the primitives needed to verify Groth16 proofs efficiently enough to be practical.
 
 ## The Core Roles

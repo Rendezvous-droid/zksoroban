@@ -2,6 +2,7 @@
 
 [![ci](https://github.com/yusufadeagbo/zksoroban/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufadeagbo/zksoroban/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/yusufadeagbo/zksoroban/actions/workflows/codeql.yml/badge.svg)](https://github.com/yusufadeagbo/zksoroban/actions/workflows/codeql.yml)
+[![codecov](https://codecov.io/gh/yusufadeagbo/zksoroban/branch/main/graph/badge.svg)](https://codecov.io/gh/yusufadeagbo/zksoroban)
 
 The first developer SDK and reference verifier contract for zero-knowledge proofs on Stellar, built on Protocol 25's native BN254 and Poseidon host functions.
 
@@ -13,6 +14,8 @@ Testnet registry contract (targeted by `demo/`):
 Follow the step-by-step tutorial: [docs/tutorial-first-proof.md](docs/tutorial-first-proof.md)
 
 It covers prerequisites, Testnet account funding, exact commands, expected output, and a troubleshooting section.
+
+Not sure what a term means? See the [glossary](docs/glossary.md).
 
 ## Quick Start
 
@@ -124,6 +127,8 @@ Known gaps, tracked as open issues rather than left implicit:
 - `contracts/verifier` (the original single-circuit contract) is still live at
   `CBL6MAWJALQP25LYKUUOC34K464XPSF6BLKUW6MXZDEXEDXMQUSP7HNN`, but predates rate-limiting, caller auth, and expiry, and is no longer what `demo/` targets.
 
+To deploy your own copy of `contracts/verifier`, follow [docs/deployment.md](docs/deployment.md).
+
 ## Benchmarks
 
 Run `scripts/bench-verify.sh [N]` to submit N proofs against a Testnet
@@ -142,7 +147,7 @@ is missing.
 
 ## Notes
 
-- The setup artifacts in `circuits/poseidon_preimage/setup/` are testnet-only and non-production.
+- The setup artifacts in `circuits/poseidon_preimage/setup/` are testnet-only and non-production. For a production deployment, run your own ceremony: [docs/trusted-setup.md](docs/trusted-setup.md).
 - `contracts/verifier` still hardcodes one circuit's verifying key; `contracts/registry` supports multiple, and is deployed, but only `poseidon_preimage` is registered under it so far.
 - This contract provides no replay protection — see [docs/security.md](docs/security.md) for what it does and does not guarantee.
 

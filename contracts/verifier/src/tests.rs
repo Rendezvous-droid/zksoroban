@@ -2,6 +2,7 @@ extern crate std;
 
 use super::*;
 use soroban_sdk::testutils::storage::Instance as _;
+use soroban_sdk::testutils::storage::Persistent as _;
 use soroban_sdk::testutils::storage::Temporary as _;
 use soroban_sdk::testutils::{Address as _, Events as _, Ledger as _, MockAuth, MockAuthInvoke};
 use soroban_sdk::{vec, Address, Bytes, BytesN, Env, Event as _, IntoVal, String, Vec};
@@ -150,6 +151,65 @@ const VALID_PROOF_C_1B: [u8; PROOF_A_LEN] = [
     232, 139, 238, 150, 50, 156, 5, 0, 29, 230, 71, 16, 39, 217, 18, 158, 251, 197, 62, 53, 211,
     121, 55, 118, 63, 120, 188, 1, 149, 5, 46, 194, 53, 60, 96, 122, 57, 235, 129, 145, 61, 123,
     68,
+];
+
+// Two more valid proofs (secret = 3 and secret = 4), so the storage baseline
+// test can run five verifications that each store their own nullifier.
+const VALID_PROOF_A_3: [u8; PROOF_A_LEN] = [
+    48, 42, 31, 70, 213, 225, 125, 23, 202, 78, 141, 183, 49, 74, 98, 13, 189, 132, 199, 225, 183,
+    193, 64, 31, 96, 21, 19, 168, 110, 101, 15, 42, 43, 165, 57, 2, 77, 142, 239, 187, 252, 196,
+    101, 17, 135, 91, 169, 120, 80, 180, 243, 148, 61, 229, 46, 52, 15, 9, 147, 6, 48, 27, 30, 158,
+];
+
+const VALID_PROOF_B_3: [u8; PROOF_B_LEN] = [
+    11, 81, 243, 165, 96, 193, 140, 243, 105, 26, 236, 41, 167, 197, 74, 232, 141, 116, 134, 241,
+    76, 141, 246, 86, 115, 244, 32, 124, 18, 29, 4, 123, 2, 124, 69, 213, 23, 217, 67, 117, 244,
+    59, 184, 168, 6, 143, 48, 35, 180, 99, 8, 124, 19, 62, 104, 159, 63, 172, 42, 10, 21, 208, 79,
+    201, 13, 17, 144, 207, 176, 66, 98, 47, 158, 122, 15, 165, 4, 80, 42, 251, 185, 179, 187, 68,
+    61, 241, 253, 35, 215, 186, 63, 77, 198, 11, 125, 254, 29, 178, 116, 83, 147, 92, 52, 223, 153,
+    55, 106, 65, 211, 252, 20, 205, 139, 126, 102, 213, 249, 12, 147, 247, 166, 44, 100, 152, 7,
+    82, 150, 229,
+];
+
+const VALID_PROOF_C_3: [u8; PROOF_A_LEN] = [
+    35, 222, 140, 143, 179, 195, 109, 112, 224, 140, 49, 234, 252, 15, 235, 67, 110, 219, 85, 166,
+    131, 182, 114, 98, 57, 28, 89, 217, 198, 112, 203, 113, 11, 1, 36, 80, 184, 234, 187, 33, 96,
+    142, 16, 41, 177, 138, 33, 216, 226, 221, 241, 35, 230, 30, 25, 53, 214, 103, 117, 185, 99, 89,
+    82, 161,
+];
+
+const VALID_PUBLIC_INPUT_3: [u8; 32] = [
+    13, 78, 77, 36, 184, 144, 254, 103, 153, 190, 76, 245, 122, 209, 48, 120, 236, 15, 186, 169,
+    254, 145, 66, 59, 168, 187, 208, 194, 215, 4, 59, 212,
+];
+
+const VALID_PROOF_A_4: [u8; PROOF_A_LEN] = [
+    18, 178, 31, 13, 39, 110, 127, 165, 239, 171, 50, 228, 230, 25, 187, 196, 20, 164, 2, 128, 42,
+    221, 11, 48, 227, 74, 47, 56, 240, 99, 156, 57, 15, 158, 94, 135, 48, 53, 159, 110, 136, 182,
+    222, 33, 89, 107, 72, 189, 70, 205, 73, 103, 154, 214, 68, 136, 248, 169, 218, 149, 173, 195,
+    249, 192,
+];
+
+const VALID_PROOF_B_4: [u8; PROOF_B_LEN] = [
+    41, 164, 111, 151, 156, 232, 0, 139, 57, 12, 94, 137, 235, 137, 97, 131, 100, 245, 252, 17,
+    237, 72, 99, 255, 215, 212, 61, 252, 212, 166, 234, 178, 34, 138, 109, 196, 163, 126, 203, 124,
+    145, 208, 221, 191, 179, 233, 98, 82, 105, 161, 1, 244, 144, 98, 165, 180, 100, 36, 50, 161,
+    178, 116, 176, 103, 25, 138, 36, 130, 84, 16, 196, 96, 234, 106, 109, 140, 180, 163, 251, 156,
+    66, 179, 108, 133, 129, 109, 93, 215, 221, 124, 96, 96, 223, 30, 19, 82, 28, 144, 237, 91, 149,
+    85, 53, 167, 138, 54, 82, 246, 51, 54, 38, 123, 163, 1, 144, 112, 137, 136, 196, 97, 40, 70, 1,
+    79, 112, 118, 197, 0,
+];
+
+const VALID_PROOF_C_4: [u8; PROOF_A_LEN] = [
+    9, 117, 197, 13, 148, 58, 82, 201, 231, 230, 110, 33, 146, 221, 15, 163, 118, 17, 6, 233, 167,
+    60, 120, 107, 241, 39, 238, 79, 90, 85, 228, 215, 0, 217, 9, 209, 108, 157, 177, 217, 121, 86,
+    56, 211, 182, 184, 86, 99, 86, 208, 35, 243, 31, 127, 250, 83, 176, 84, 148, 25, 244, 94, 55,
+    241,
+];
+
+const VALID_PUBLIC_INPUT_4: [u8; 32] = [
+    21, 227, 111, 79, 249, 46, 34, 17, 250, 142, 217, 247, 175, 112, 127, 108, 140, 15, 20, 66, 37,
+    42, 133, 21, 13, 43, 141, 32, 56, 137, 13, 252,
 ];
 
 fn poseidon_vk(env: &Env) -> VerifyingKey {
@@ -1717,4 +1777,132 @@ fn verify_batch_rejects_call_with_no_authorization() {
     let caller = Address::generate(&env);
 
     client.verify_batch(&caller, &Vec::new(&env));
+}
+
+// Storage entry baseline.
+
+#[derive(Debug, PartialEq)]
+struct StorageCounts {
+    instance: u32,
+    persistent: u32,
+    temporary: u32,
+}
+
+impl StorageCounts {
+    fn total(&self) -> u32 {
+        self.instance + self.persistent + self.temporary
+    }
+}
+
+fn storage_baseline_path() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("storage-baseline.json")
+}
+
+fn read_storage_baseline() -> StorageCounts {
+    let contents = std::fs::read_to_string(storage_baseline_path())
+        .expect("could not read storage-baseline.json");
+    let json: serde_json::Value =
+        serde_json::from_str(&contents).expect("storage-baseline.json is not valid JSON");
+    let field = |name: &str| -> u32 {
+        json[name]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .unwrap_or_else(|| panic!("storage-baseline.json needs an integer \"{name}\" field"))
+    };
+    StorageCounts {
+        instance: field("instance"),
+        persistent: field("persistent"),
+        temporary: field("temporary"),
+    }
+}
+
+fn write_storage_baseline(counts: &StorageCounts) {
+    let json = serde_json::json!({
+        "description": "Storage entries contracts/verifier holds after the standard usage sequence in src/tests.rs (construction, 5 verifications, 2 admin calls). Update via `make update-verifier-storage-baseline` -- see docs/architecture.md.",
+        "instance": counts.instance,
+        "persistent": counts.persistent,
+        "temporary": counts.temporary,
+    });
+    std::fs::write(
+        storage_baseline_path(),
+        serde_json::to_string_pretty(&json).unwrap() + "\n",
+    )
+    .expect("could not write storage-baseline.json");
+}
+
+fn verify_fixture(
+    env: &Env,
+    client: &VerifierContractClient,
+    caller: &Address,
+    proof: (&[u8; PROOF_A_LEN], &[u8; PROOF_B_LEN], &[u8; PROOF_A_LEN]),
+    public_input: &[u8; 32],
+) -> bool {
+    client.verify_proof(
+        caller,
+        &Bytes::from_array(env, proof.0),
+        &Bytes::from_array(env, proof.1),
+        &Bytes::from_array(env, proof.2),
+        &vec![
+            env,
+            BytesN::from_array(env, public_input),
+            expiry_bytes(env, u32::MAX),
+        ],
+    )
+}
+
+/// Runs a fixed usage sequence and caps how many storage entries it leaves
+/// behind, so a change that stores more has to raise the committed baseline
+/// on purpose. Each storage type is checked separately because they cost
+/// differently: instance entries are loaded on every call, persistent ones
+/// are kept indefinitely, temporary ones expire.
+#[test]
+fn storage_entry_count_within_baseline() {
+    let (env, _admin, client) = setup(10, 100);
+    let caller = Address::generate(&env);
+
+    assert!(call_valid(&env, &client, &caller));
+    assert!(call_valid_1b(&env, &client, &caller));
+    assert!(call_valid_2(&env, &client, &caller));
+    assert!(verify_fixture(
+        &env,
+        &client,
+        &caller,
+        (&VALID_PROOF_A_3, &VALID_PROOF_B_3, &VALID_PROOF_C_3),
+        &VALID_PUBLIC_INPUT_3,
+    ));
+    assert!(verify_fixture(
+        &env,
+        &client,
+        &caller,
+        (&VALID_PROOF_A_4, &VALID_PROOF_B_4, &VALID_PROOF_C_4),
+        &VALID_PUBLIC_INPUT_4,
+    ));
+
+    client.set_limits(&20, &100);
+    client.add_to_allowlist(&caller);
+
+    let actual = env.as_contract(&client.address, || StorageCounts {
+        instance: env.storage().instance().all().len(),
+        persistent: env.storage().persistent().all().len(),
+        temporary: env.storage().temporary().all().len(),
+    });
+
+    if std::env::var_os("UPDATE_STORAGE_BASELINE").is_some() {
+        write_storage_baseline(&actual);
+        return;
+    }
+
+    let baseline = read_storage_baseline();
+    assert!(
+        actual.instance <= baseline.instance
+            && actual.persistent <= baseline.persistent
+            && actual.temporary <= baseline.temporary,
+        "storage entries grew past the baseline:\n  \
+         baseline: {baseline:?} (total {})\n  \
+         actual:   {actual:?} (total {})\n\n\
+         If the new storage is justified, run `make update-verifier-storage-baseline` \
+         and explain it in the PR's Storage Impact section.",
+        baseline.total(),
+        actual.total(),
+    );
 }

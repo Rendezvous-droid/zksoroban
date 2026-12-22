@@ -255,6 +255,16 @@ Measured with `vite build` (Rollup) importing only specific named exports from a
 
 `verifyOnChain`'s bundle is dominated by `@stellar/stellar-sdk`, which it genuinely needs to submit transactions — that's expected weight, not a tree-shaking failure. The `formatProof`-only case shows the SDK's own pure formatting/validation logic tree-shakes down to almost nothing when the on-chain and off-chain verification paths aren't used.
 
+### Browser bundle budget
+
+The `@zksoroban/sdk/browser` build is one self-contained file with snarkjs bundled in. Current baseline:
+
+| Bundle | Raw | Gzip | Budget (gzip) |
+|---|---|---|---|
+| `dist/browser/index.mjs` | 544.98 KB | 113.02 KB | 500 KB |
+
+`npm run build:browser` prints the gzipped size every time and fails if it goes over budget, and CI repeats the check after the SDK tests. The limit is `browserBundle.maxGzipKB` in `sdk/package.json`. Raise it there if a bigger bundle is a deliberate choice, and update this table. Sizes use 1 KB = 1000 bytes, like Vite. Vite's own gzip figure comes out slightly different (113.49 KB for this build) because it compresses with its own settings.
+
 ### A real tree-shaking bug found and fixed while verifying this
 
 `verifyOffChain.ts` originally loaded snarkjs with a **module-scope** `require("snarkjs")`. A bare `require()` call at the top of a file is opaque to Rollup — it can't prove the module has no side effects, so it can't safely drop the module even when nothing imports `verifyOffChain`. Because every export is re-exported through one barrel (`index.ts`), that single top-level `require()` was pinning snarkjs (and its `ffjavascript` dependency) into *every* consumer's bundle regardless of which export they actually used:
