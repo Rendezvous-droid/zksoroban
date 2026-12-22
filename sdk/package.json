@@ -27,6 +27,7 @@
     "build:types": "tsc -p tsconfig.types.json",
     "build:browser": "vite build",
     "lint": "tsc -p tsconfig.json --noEmit",
+    "test:mutation": "stryker run",
     "test": "npm run build && tsx --test --require ./test/snapshot-setup.ts --test-force-exit test/**/*.ts",
     "test:unit": "npm test",
     "test:golden": "tsx scripts/golden.ts"
@@ -40,6 +41,8 @@
     "snarkjs": "^0.7.5"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/tap-runner": "^10.2.0",
     "@types/node": "^26.5.1",
     "fast-check": "^4.10.2",
     "tsx": "^4.23.13",
